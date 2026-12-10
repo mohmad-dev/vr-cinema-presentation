@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presenter Console — Virtual Reality (Omar Abdelhalim Mohamed)</title>
+    <style>
+        :root {
+            --bg: #0A0C12;
+            --panel: #121622;
+            --border: rgba(232, 184, 109, 0.22);
+            --gold: #E8B86D;
+            --ink: #F7F4ED;
+            --muted: #9BA3B4;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: var(--bg);
+            color: var(--ink);
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            min-height: 100vh;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            padding: 1.1rem 1.4rem;
+            gap: 1rem;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 0.75rem;
+        }
+        .title { font-size: 1.05rem; font-weight: 700; color: var(--gold); letter-spacing: 0.06em; }
+        .timer-box { display: flex; align-items: center; gap: 0.8rem; font-family: Consolas, monospace; font-size: 1.15rem; }
+        main {
+            display: grid;
+            grid-template-columns: 1.35fr 0.65fr;
+            gap: 1rem;
+            min-height: 0;
+        }
+        .card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+            overflow-y: auto;
+        }
+        .act-label { font-family: Consolas, monospace; font-size: 0.82rem; color: var(--gold); letter-spacing: 0.14em; text-transform: uppercase; }
+        .script-list { list-style: none; display: flex; flex-direction: column; gap: 0.85rem; }
+        .script-list li {
+            font-size: 1.12rem;
+            line-height: 1.55;
+            padding-left: 0.9rem;
+            border-left: 3px solid var(--gold);
+        }
+        .cue-tag {
+            display: inline-block;
+            font-family: Consolas, monospace;
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: #090B10;
+            background: var(--gold);
+            padding: 0.12rem 0.5rem;
+            border-radius: 4px;
+            margin-right: 0.5rem;
+        }
+        .preview-img {
+            width: 100%;
+            aspect-ratio: 16 / 9;
+            object-fit: cover;
+            border-radius: 8px;
+            border: 1px solid rgba(255,255,255,0.12);
+        }
+        .next-box {
+            padding-top: 0.7rem;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.92rem;
+            color: var(--muted);
+        }
+        footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-top: 1px solid var(--border);
+            padding-top: 0.75rem;
+        }
+        button {
+            min-height: 44px;
+            padding: 0.55rem 1.25rem;
+            border-radius: 999px;
+            border: 1px solid var(--border);
+            background: var(--panel);
+            color: var(--ink);
+            font-weight: 600;
+            cursor: pointer;
+        }
+        button.primary { background: var(--gold); color: #090B10; border-color: var(--gold); }
+        button:hover { opacity: 0.9; }
+        @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="title">PRESENTER CONSOLE · VIRTUAL REALITY (SYNCED LIVE)</div>
+        <div class="timer-box">
+            <span id="clock">00:00</span>
+            <button id="resetTimerBtn" type="button" style="min-height:34px;padding:0 0.85rem;font-size:0.78rem;">Reset</button>
+        </div>
+    </header>
+
+    <main>
+        <section class="card">
+            <div class="act-label" id="actHeader">ACT I — PROLOGUE (01 / 11)</div>
+            <ul class="script-list" id="cueList"></ul>
+        </section>
+        <aside class="card">
+            <div class="act-label">CURRENT SCREEN PREVIEW</div>
+            <img class="preview-img" id="curThumb" alt="Current slide visual">
+            <div class="next-box" id="nextInfo">Up Next: Act II — What Is Virtual Reality?</div>
+        </aside>
+    </main>
+
+    <footer>
+        <div style="display:flex;gap:0.65rem;">
+            <button id="prevBtn" type="button">← Previous Slide</button>
+            <button id="nextBtn" class="primary" type="button">Next Slide →</button>
+        </div>
+        <span style="font-family:Consolas,monospace;font-size:0.8rem;color:var(--muted);">Keys: ← → Space (Controls Projector Live)</span>
+    </footer>
+
+    <script>
+        const SLIDES = [
+            { title: 'ACT I — Prologue (Mars & Surgery Hook)', img: './assets/world-00.png', cues: [
+                ['HOOK', 'Look at the audience and ask slowly: "What if I told you that you can travel to Mars right now—and return before my presentation ends?"'],
+                ['PAUSE 2s', '"And what if I told you that you can perform a precise surgery without ever touching a scalpel in your life?"'],
+                ['DELIVER', '"No, this is not science fiction. This is Virtual Reality—and this is what it makes possible in real life."']
+            ]},
+            { title: 'ACT II — What Is Virtual Reality?', img: './assets/world-01.png', cues: [
+                ['DEFINE', '"Virtual Reality transports you from your real world into a three-dimensional digital world."'],
+                ['EMPHASIS', '"You see, hear, and interact with everything as if you are truly living inside it—not just watching a screen."'],
+                ['BRIDGE', '"In the coming minutes, we will explore how it began, how it works, its real-world power, and its advantages and risks."']
+            ]},
+            { title: 'ACT III — Origins (1962 → 1987)', img: './assets/world-02.png', cues: [
+                ['1962', '"The idea began in 1962 with Morton Heilig, who built Sensorama—the first machine simulating reality."'],
+                ['1968', '"In 1968, Ivan Sutherland created the first VR headset in history, called The Sword of Damocles."'],
+                ['1987', '"And in 1987, Jaron Lanier coined the term Virtual Reality for the very first time."']
+            ]},
+            { title: 'ACT IV — How Does VR Work?', img: './assets/world-03.png', cues: [
+                ['OPTICS', '"When you wear the VR headset, the screen displays two different images—one for each eye—and your brain merges them into real 3D."'],
+                ['LIVE DEMO', 'Optional: Click [Demo: Split Dual-Eye VR View] on the main screen for 3 seconds to show Left Eye vs Right Eye!'],
+                ['SENSORS', '"At the same moment, sensors track your head and hands—so when you look right, the world looks with you; when you move, the world moves around you."']
+            ]},
+            { title: 'ACT V — VR vs. AR vs. MR', img: './assets/world-04.png', cues: [
+                ['3 TYPES', '"VR puts you inside a 100% digital world. AR adds digital objects to your real world. MR merges both so digital objects interact physically with your room."'],
+                ['SUMMARY', '"In short: the first takes you to another world, the second adds to your world, and the third merges them together."']
+            ]},
+            { title: 'ACT VI — Medicine, Education & Training', img: './assets/world-05.png', cues: [
+                ['MEDICINE', '"Practice your first surgery without fear, reaching the real operating room with confidence and calm."'],
+                ['EDUCATION', '"A student travels through history instead of reading about it—he no longer reads history, he lives it."'],
+                ['TRAINING', '"Pilots learn to fly on the ground, and astronauts travel without fear because they practiced it many times in VR."']
+            ]},
+            { title: 'ACT VII — Army, Cyber Security & Entertainment', img: './assets/world-06.png', cues: [
+                ['ARMY', '"Trains soldiers for missions and raids in hyper-realistic environments—raising precision, efficiency, and military readiness."'],
+                ['CYBER SEC', '"Cyber Security engineers rehearse countering live attacks on corporate systems with confidence—without fear, stress, or real damage."'],
+                ['CINEMA', '"In Entertainment, VR lets you live inside the game or movie instead of merely watching it."']
+            ]},
+            { title: 'ACT VIII — VR + AI + Cyber Security', img: './assets/world-07.png', cues: [
+                ['CONVERGE', '"VR is no longer a separate world—it is closely connected to Artificial Intelligence and Cyber Security."'],
+                ['MIND + SHIELD', '"AI is the MIND making virtual worlds smarter and personalized. Cyber Security is the SHIELD protecting your data and identity from hacking."']
+            ]},
+            { title: 'ACT IX — Advantages vs. Disadvantages', img: './assets/world-08.png', cues: [
+                ['ADVANTAGES', '"1. Unforgettable lived experience. 2. Mistakes without a price. 3. Breaking limits of space and time. 4. Learning tailored to your pace."'],
+                ['RISKS', '"1. High cost. 2. Physical fatigue & eye strain. 3. Isolation from reality. 4. Biometric privacy risk—your voice and movements enter this world."']
+            ]},
+            { title: 'ACT X — The Future', img: './assets/world-09.png', cues: [
+                ['WORLD', '"The future will not be a screen you look at—it will be a world you enter to learn, work, and meet as if in the same room."'],
+                ['EMPATHY', '"AI will understand your emotions and build worlds like your dreams—while Cyber Security protects our minds, data, and lives."'],
+                ['KEY LINE', '"Whoever controls this future is the one who unites intelligence, reality, and protection today."']
+            ]},
+            { title: 'ACT XI — Conclusion & Closing Question', img: './assets/world-10.png', cues: [
+                ['CONCLUSION', '"In the end, Virtual Reality is not just a game—it is the beginning of a new era combining machine intelligence, human imagination, and technology security."'],
+                ['PAUSE 2s', '"We are no longer just talking about the future—we are making it with our own hands."'],
+                ['FINALE', '"So the question is no longer: Will this world change our lives? It has become: Are we ready to lead it? Thank you."']
+            ]}
+        ];
+
+        const ch = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('vr_cinema_sync') : null;
+        let idx = Number(localStorage.getItem('vr_cinema_active_slide') || '0') || 0;
+        let t0 = Date.now();
+
+        function render() {
+            const s = SLIDES[idx];
+            document.getElementById('actHeader').textContent = `${s.title}  (${String(idx + 1).padStart(2, '0')} / ${SLIDES.length})`;
+            document.getElementById('cueList').innerHTML = s.cues.map(([tag, text]) => `<li><span class="cue-tag">${tag}</span>${text}</li>`).join('');
+            document.getElementById('curThumb').src = s.img;
+            const nxt = SLIDES[idx + 1];
+            document.getElementById('nextInfo').textContent = nxt ? `Up Next: ${nxt.title}` : 'Final Slide — Open for Q&A';
+        }
+
+        function setSlide(n, broadcast = true) {
+            idx = Math.max(0, Math.min(SLIDES.length - 1, n));
+            render();
+            if (broadcast) {
+                localStorage.setItem('vr_cinema_active_slide', String(idx));
+                if (ch) ch.postMessage({ slide: idx });
+            }
+        }
+
+        if (ch) ch.onmessage = (e) => { if (e.data && typeof e.data.slide === 'number') setSlide(e.data.slide, false); };
+        window.addEventListener('storage', (e) => { if (e.key === 'vr_cinema_active_slide') setSlide(Number(e.newValue), false); });
+
+        document.getElementById('prevBtn').addEventListener('click', () => setSlide(idx - 1));
+        document.getElementById('nextBtn').addEventListener('click', () => setSlide(idx + 1));
+        document.getElementById('resetTimerBtn').addEventListener('click', () => { t0 = Date.now(); });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); setSlide(idx + 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); setSlide(idx - 1); }
+        });
+
+        setInterval(() => {
+            const sec = Math.floor((Date.now() - t0) / 1000);
+            document.getElementById('clock').textContent = `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+        }, 500);
+
+        render();
+    </script>
+</body>
+</html>

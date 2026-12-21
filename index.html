@@ -3,658 +3,328 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Virtual Reality — Beyond The Screen | IMAX Cinema Presentation</title>
-
+    <title>Virtual Reality — Beyond The Screen | 3D Station Flight</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-
     <style>
-        /* =========================================================
-           SEAMLESS IMAX CINEMA DESIGN SYSTEM
-           Photorealistic 16:9 3D Worlds + Smooth Rack-Focus Dolly
-           ========================================================= */
         :root {
-            --bg-cinema: #050608;
-            --bar-bg: rgba(4, 5, 8, 0.92);
+            --bg-void: #03050b;
+            --bar-bg: rgba(4, 6, 12, 0.90);
             --ink-bright: #FAF6EE;
-            --ink-soft: #D3CCC0;
-            --ink-muted: #8A8378;
+            --ink-soft: #DCD5C9;
+            --ink-muted: #9A9488;
             --gold: #E8B86D;
-            --accent: #E07A47;
-            --hairline: rgba(232, 184, 109, 0.24);
-            --hairline-soft: rgba(250, 246, 238, 0.14);
-
-            --font-cinema: 'Cinzel', 'Georgia', serif;
+            --accent: #E88B52;
+            --hairline: rgba(232, 184, 109, 0.28);
+            --hairline-soft: rgba(250, 246, 238, 0.13);
+            --bar-top: clamp(38px, 4.8vh, 46px);
+            --bar-bot: clamp(48px, 5.8vh, 56px);
+            --font-cinema: 'Cinzel', 'Georgia', 'Palatino Linotype', serif;
             --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
             --font-mono: 'JetBrains Mono', 'Consolas', monospace;
-            --ease-dolly: cubic-bezier(0.22, 1, 0.36, 1);
-
-            --bar-top: clamp(32px, 4.6vh, 42px);
-            --bar-bot: clamp(46px, 6.2vh, 54px);
+            --ease-flight: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
         html, body {
-            width: 100vw;
-            height: 100vh;
-            height: 100dvh;
-            overflow: hidden;
-            background: var(--bg-cinema);
-            color: var(--ink-bright);
-            font-family: var(--font-sans);
-            -webkit-font-smoothing: antialiased;
-        }
-
-        /* =========================================================
-           SEAMLESS 3D DEPTH-DOLLY BACKDROP STACK (ZERO JUMPS!)
-           ========================================================= */
-        .world-viewport {
-            position: fixed;
-            inset: 0;
-            z-index: 1;
-            overflow: hidden;
-            perspective: 1400px;
-            background: #040507;
-        }
-
-        .world-parallax {
-            position: absolute;
-            inset: -3%;
-            transform-style: preserve-3d;
-            transition: transform 0.25s ease-out;
-            will-change: transform;
-        }
-
-        .world-layer {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transform: scale(0.93) translate3d(0, 0, -40px);
-            filter: blur(8px) brightness(0.85);
-            transition:
-                opacity 1.15s var(--ease-dolly),
-                transform 1.25s var(--ease-dolly),
-                filter 1.15s var(--ease-dolly);
-            will-change: opacity, transform, filter;
-        }
-
-        .world-layer.is-active {
-            opacity: 1;
-            transform: scale(1.02) translate3d(0, 0, 0);
-            filter: blur(0px) brightness(1);
-            z-index: 3;
-        }
-        .world-layer.hide-for-3d {
-            opacity: 0 !important;
-        }
-
-        .world-layer.is-exiting-next {
-            opacity: 0;
-            transform: scale(1.13) translate3d(0, 0, 50px);
-            filter: blur(9px) brightness(0.75);
-            z-index: 4;
-        }
-
-        .world-layer.is-exiting-prev {
-            opacity: 0;
-            transform: scale(0.9) translate3d(0, 0, -50px);
-            filter: blur(8px) brightness(0.75);
-            z-index: 2;
-        }
-
-        .world-layer img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center center;
-            display: block;
-            animation: slowDolly 24s ease-in-out infinite alternate;
-        }
-
-        @keyframes slowDolly {
-            0% { transform: scale(1.0) translate3d(0, 0, 0); }
-            100% { transform: scale(1.065) translate3d(-1.2%, -0.6%, 0); }
-        }
-
-        /* Live Dual-Eye Stereoscopic Demo Split (Act IV optional presenter demo) */
-        .stereo-overlay {
-            position: fixed;
-            inset: var(--bar-top) 0 var(--bar-bot) 0;
-            z-index: 9;
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 10px;
-            padding: 12px;
-            background: rgba(3, 5, 9, 0.90);
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.6s var(--ease-dolly);
-        }
-        .stereo-overlay.open { opacity: 1; }
-
-        .stereo-eye {
-            position: relative;
-            border-radius: 32% / 22%;
-            overflow: hidden;
-            border: 1.5px solid rgba(96, 165, 250, 0.55);
-            box-shadow: inset 0 0 80px 24px rgba(3, 5, 10, 0.85);
-        }
-        .stereo-eye.left::after {
-            content: '';
-            position: absolute;
-            inset: 52px 0 0 0;
-            background: linear-gradient(90deg, rgba(4, 6, 12, 0.72) 0%, rgba(4, 6, 12, 0.42) 70%, transparent 100%);
-            pointer-events: none;
-            z-index: 1;
-        }
-
-        .stereo-eye img {
-            width: 108%;
-            height: 108%;
-            object-fit: cover;
-            display: block;
-        }
-        .stereo-eye.left img { transform: translateX(-2.8%); }
-        .stereo-eye.right img { transform: translateX(2.8%); }
-
-        .stereo-badge {
-            position: absolute;
-            top: 16px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 2;
-            font-family: var(--font-mono);
-            font-size: 0.68rem;
-            font-weight: 600;
-            letter-spacing: 0.16em;
-            color: #E0F2FE;
-            background: rgba(5, 10, 22, 0.94);
-            padding: 0.3rem 0.85rem;
-            border-radius: 999px;
-            border: 1px solid rgba(96, 165, 250, 0.75);
-            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.7);
-            white-space: nowrap;
-        }
-
-        /* Transparent Three.js Volumetric Dust & Interactive 3D Hologram Canvas */
-        #atmosphere-canvas {
-            position: fixed;
-            inset: 0;
-            width: 100vw;
-            height: 100vh;
-            z-index: 8;
-            pointer-events: none;
-        }
-
-        /* Subtle Interactive 3D Hologram Hint Pill (only visible on 3D slides) */
-        .holo-hint {
-            position: fixed;
-            right: clamp(1rem, 3vw, 2.6rem);
-            bottom: calc(var(--bar-bot) + 14px);
-            z-index: 25;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.45rem;
-            padding: 0.34rem 0.78rem;
-            border-radius: 999px;
-            background: rgba(5, 8, 16, 0.72);
-            border: 1px solid rgba(232, 184, 109, 0.28);
-            backdrop-filter: blur(8px);
-            font-family: var(--font-mono);
-            font-size: 0.64rem;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--ink-soft);
-            pointer-events: none;
-            opacity: 0;
-            transform: translateY(8px);
-            transition: opacity 0.55s var(--ease-dolly), transform 0.55s var(--ease-dolly);
-        }
-        .holo-hint.visible { opacity: 0.92; transform: translateY(0); }
-        .holo-hint-dot {
-            width: 6px;
-            height: 6px;
-            border-radius: 50%;
-            background: var(--accent);
-            box-shadow: 0 0 10px var(--accent);
+            width: 100%; height: 100%; overflow: hidden;
+            background: var(--bg-void); color: var(--ink-bright);
+            font-family: var(--font-sans); -webkit-font-smoothing: antialiased;
         }
         body.dragging-3d { cursor: grabbing !important; user-select: none; }
 
-        /* Refined Cinema Contrast Scrim (Left breathing zone + subtle edge vignette) */
+        /* Subtle Atmospheric World Tint Backdrop (keeps mood of existing cinema art without cluttering 3D!) */
+        .ambient-worlds {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+            background: radial-gradient(ellipse 80% 70% at 68% 46%, #0c1426 0%, #03050b 75%);
+        }
+        .ambient-layer {
+            position: absolute; inset: -4%;
+            opacity: 0; transform: scale(1.06);
+            filter: blur(18px) saturate(1.15) brightness(0.42);
+            transition: opacity 1.1s var(--ease-flight), transform 1.4s var(--ease-flight);
+            will-change: opacity, transform;
+        }
+        .ambient-layer.is-active { opacity: 0.34; transform: scale(1.0); }
+        .ambient-layer.dim-hero { opacity: 0.14; }
+        .ambient-layer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+        /* Continuous Full-Screen 60fps 3D Flight Universe Canvas */
+        #vr-world-canvas {
+            position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; display: block;
+        }
+
+        /* Soft Directional Scrim so Typography stays Razor-Sharp over 3D Space */
         .cinema-scrim {
-            position: fixed;
-            inset: 0;
-            z-index: 7;
-            pointer-events: none;
-            background:
-                linear-gradient(90deg, rgba(4, 5, 8, 0.90) 0%, rgba(4, 5, 8, 0.70) 38%, rgba(4, 5, 8, 0.24) 64%, rgba(4, 5, 8, 0.12) 100%),
-                radial-gradient(ellipse 90% 80% at 62% 50%, transparent 45%, rgba(3, 4, 7, 0.55) 100%);
-            transition: background 0.9s var(--ease-dolly);
+            position: fixed; inset: 0; z-index: 4; pointer-events: none;
+            background: linear-gradient(90deg, rgba(3, 5, 11, 0.90) 0%, rgba(3, 5, 11, 0.66) 36%, rgba(3, 5, 11, 0.12) 58%, rgba(3, 5, 11, 0.0) 100%);
+            transition: background 0.8s var(--ease-flight);
         }
-
         .cinema-scrim.center-mode {
-            background:
-                radial-gradient(ellipse 68% 64% at 50% 50%, rgba(4, 5, 8, 0.78) 0%, rgba(4, 5, 8, 0.42) 64%, rgba(4, 5, 8, 0.72) 100%);
+            background: radial-gradient(ellipse 68% 64% at 50% 50%, rgba(3, 5, 11, 0.80) 0%, rgba(3, 5, 11, 0.28) 70%, rgba(3, 5, 11, 0.68) 100%);
         }
-
         .cinema-scrim.split-mode {
-            background:
-                linear-gradient(90deg, rgba(4, 5, 8, 0.86) 0%, rgba(4, 5, 8, 0.32) 50%, rgba(4, 5, 8, 0.86) 100%);
+            background: linear-gradient(90deg, rgba(3, 5, 11, 0.86) 0%, rgba(3, 5, 11, 0.16) 50%, rgba(3, 5, 11, 0.86) 100%);
         }
 
-        .film-grain {
-            position: fixed;
-            inset: 0;
-            z-index: 8;
-            pointer-events: none;
-            opacity: 0.028;
-            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+        /* Optional Live Dual-Eye Stereoscopic Lens Split Demo (Station 04) */
+        .stereo-overlay {
+            position: fixed; inset: var(--bar-top) 0 var(--bar-bot) 0; z-index: 9;
+            display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px;
+            background: rgba(3, 5, 10, 0.92); backdrop-filter: blur(8px);
+            opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease-flight);
+        }
+        .stereo-overlay.open { opacity: 1; }
+        .stereo-eye {
+            position: relative; border-radius: 30% / 22%; overflow: hidden;
+            border: 1.5px solid rgba(96, 165, 250, 0.62);
+            box-shadow: inset 0 0 80px 24px rgba(3, 5, 10, 0.86);
+        }
+        .stereo-eye img { width: 108%; height: 108%; object-fit: cover; display: block; }
+        .stereo-eye.left img { transform: translateX(-2.8%); }
+        .stereo-eye.right img { transform: translateX(2.8%); }
+        .stereo-badge {
+            position: absolute; top: 16px; left: 50%; transform: translateX(-50%); z-index: 2;
+            font-family: var(--font-mono); font-size: 0.68rem; font-weight: 600;
+            letter-spacing: 0.15em; color: #E0F2FE; background: rgba(5, 10, 22, 0.94);
+            padding: 0.3rem 0.85rem; border-radius: 999px; border: 1px solid rgba(96, 165, 250, 0.72);
+            white-space: nowrap;
         }
 
-        /* =========================================================
-           2.39:1 ANAMORPHIC LETTERBOX BARS
-           ========================================================= */
-        .letterbox-top,
-        .letterbox-bottom {
-            position: fixed;
-            left: 0;
-            right: 0;
-            background: var(--bar-bg);
-            z-index: 40;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
+        /* Anamorphic Telemetry Bars */
+        .letterbox-top, .letterbox-bottom {
+            position: fixed; left: 0; right: 0; z-index: 40;
+            background: var(--bar-bg); backdrop-filter: blur(14px);
+            display: flex; align-items: center; justify-content: space-between;
             padding: 0 clamp(0.9rem, 2.8vw, 2.6rem);
-            font-family: var(--font-mono);
-            font-size: clamp(0.62rem, 0.74vw, 0.72rem);
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            color: var(--ink-muted);
-            backdrop-filter: blur(12px);
+            font-family: var(--font-mono); font-size: clamp(0.62rem, 0.74vw, 0.72rem);
+            letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);
         }
-        .letterbox-top { top: 0; height: var(--bar-top); border-bottom: 1px solid rgba(232, 184, 109, 0.14); }
-        .letterbox-bottom { bottom: 0; height: var(--bar-bot); border-top: 1px solid rgba(232, 184, 109, 0.14); }
+        .letterbox-top { top: 0; height: var(--bar-top); border-bottom: 1px solid rgba(232, 184, 109, 0.18); }
+        .letterbox-bottom { bottom: 0; height: var(--bar-bot); border-top: 1px solid rgba(232, 184, 109, 0.18); }
 
         .rec-badge { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink-bright); }
-        .rec-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+        .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); transition: background 0.4s ease; }
+        .telemetry-tag { color: var(--accent); font-weight: 600; transition: color 0.4s ease; }
 
-        /* =========================================================
-           MAIN SLIDE CONTENT LAYER (CRYSTAL CLEAR & PRACTICAL)
-           ========================================================= */
-        .slides-container {
-            position: fixed;
-            inset: var(--bar-top) 0 var(--bar-bot) 0;
-            z-index: 15;
-            pointer-events: none;
+        /* Floating Station Story Layer */
+        .stations-layer { position: fixed; inset: var(--bar-top) 0 var(--bar-bot) 0; z-index: 12; pointer-events: none; }
+        .station-panel {
+            position: absolute; inset: 0;
+            padding: clamp(1.2rem, 3.6vw, 3.6rem);
+            display: flex; flex-direction: column; justify-content: center;
+            opacity: 0; transform: translate3d(0, 20px, 0); pointer-events: none;
+            transition: opacity 0.72s var(--ease-flight), transform 0.85s var(--ease-flight);
         }
+        .station-panel.is-active { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
 
-        .slide-panel {
-            position: absolute;
-            inset: 0;
-            padding: clamp(1.2rem, 3.6vw, 3.8rem);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            opacity: 0;
-            transform: translate3d(0, 16px, 0);
-            pointer-events: none;
-            transition:
-                opacity 0.85s var(--ease-dolly),
-                transform 0.95s var(--ease-dolly);
-        }
-
-        .slide-panel.is-active {
-            opacity: 1;
-            transform: translate3d(0, 0, 0);
-            pointer-events: auto;
-        }
-
-        /* Editorial Left Cinema Story Composition (Acts I–VIII, X) */
         .story-col {
-            width: 100%;
-            max-width: min(550px, 49vw);
-            display: flex;
-            flex-direction: column;
-            gap: clamp(0.55rem, 1.3vh, 1.05rem);
+            width: 100%; max-width: min(552px, 48vw);
+            display: flex; flex-direction: column; gap: clamp(0.48rem, 1.2vh, 0.92rem);
         }
-
-        /* Centered Monumental Composition (Act XI Finale) */
         .center-col {
-            margin: auto;
-            text-align: center;
-            align-items: center;
-            max-width: min(860px, 90vw);
-            display: flex;
-            flex-direction: column;
-            gap: clamp(0.65rem, 1.6vh, 1.2rem);
+            margin: auto; text-align: center; align-items: center;
+            max-width: min(880px, 90vw);
+            display: flex; flex-direction: column; gap: clamp(0.6rem, 1.5vh, 1.15rem);
         }
 
         .kicker {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.65rem;
-            font-family: var(--font-mono);
-            font-size: clamp(0.68rem, 0.82vw, 0.78rem);
-            font-weight: 600;
-            letter-spacing: 0.2em;
-            text-transform: uppercase;
-            color: var(--accent);
+            display: inline-flex; align-items: center; gap: 0.6rem;
+            font-family: var(--font-mono); font-size: clamp(0.67rem, 0.8vw, 0.76rem);
+            font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
         }
-        .kicker-bar { width: 26px; height: 1px; background: var(--accent); }
+        .kicker-bar { width: 24px; height: 1px; background: var(--accent); }
 
         .cinema-title {
-            font-family: var(--font-cinema);
-            font-weight: 500;
-            font-size: clamp(1.9rem, 3.8vw, 3.45rem);
-            line-height: 1.08;
-            letter-spacing: 0.04em;
-            color: var(--ink-bright);
-            text-shadow: 0 8px 34px rgba(0, 0, 0, 0.85);
+            font-family: var(--font-cinema); font-weight: 600;
+            font-size: clamp(1.75rem, 3.35vw, 3.05rem); line-height: 1.09;
+            letter-spacing: 0.03em; color: var(--ink-bright);
+            text-shadow: 0 8px 36px rgba(0, 0, 0, 0.88);
         }
         .cinema-title em { font-style: normal; color: var(--accent); }
 
         .cinema-lead {
-            font-size: clamp(0.92rem, 1.18vw, 1.08rem);
-            line-height: 1.56;
-            color: var(--ink-soft);
-            max-width: 48ch;
-            text-shadow: 0 2px 16px rgba(0, 0, 0, 0.9);
+            font-size: clamp(0.9rem, 1.12vw, 1.04rem); line-height: 1.54; color: var(--ink-soft);
         }
         .cinema-lead strong { color: var(--ink-bright); font-weight: 600; }
 
-        /* Clean Hairline Cinema Beats (Readable from Back Row!) */
-        .beat-list {
-            list-style: none;
-            border-top: 1px solid var(--hairline-soft);
-            margin-top: 0.15rem;
+        /* Pioneer Portraits (Station 03) */
+        .pioneer-strip { display: flex; flex-wrap: wrap; gap: 0.85rem; padding: 0.1rem 0; }
+        .pioneer-badge {
+            display: inline-flex; align-items: center; gap: 0.55rem;
+            padding: 0.3rem 0.7rem 0.3rem 0.32rem; border-radius: 999px;
+            background: rgba(10, 14, 24, 0.72); border: 1px solid rgba(232, 184, 109, 0.24);
+            backdrop-filter: blur(8px);
         }
+        .pioneer-badge img {
+            width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center top;
+            border: 1px solid var(--hairline); filter: sepia(18%) contrast(1.06);
+        }
+        .pioneer-name { display: block; font-size: 0.76rem; font-weight: 600; color: var(--ink-bright); line-height: 1.15; }
+        .pioneer-year { display: block; font-family: var(--font-mono); font-size: 0.62rem; color: var(--accent); }
+
+        .beat-list { list-style: none; display: flex; flex-direction: column; }
         .beat-row {
-            padding: clamp(0.5rem, 1.05vh, 0.82rem) 0;
-            border-bottom: 1px solid var(--hairline-soft);
-            display: grid;
-            grid-template-columns: 108px 1fr;
-            gap: 0.85rem;
-            align-items: baseline;
+            display: grid; grid-template-columns: 98px 1fr; gap: 0.78rem; align-items: baseline;
+            padding: clamp(0.4rem, 0.92vh, 0.62rem) 0;
+            border-top: 1px solid var(--hairline-soft);
         }
+        .beat-row:last-child { border-bottom: 1px solid var(--hairline-soft); }
         .beat-tag {
-            font-family: var(--font-mono);
-            font-size: clamp(0.68rem, 0.8vw, 0.76rem);
-            font-weight: 600;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--accent);
+            font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+            letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
         }
-        .beat-copy {
-            font-size: clamp(0.84rem, 1.04vw, 0.96rem);
-            line-height: 1.46;
-            color: var(--ink-soft);
-        }
+        .beat-copy { font-size: clamp(0.83rem, 1vw, 0.94rem); line-height: 1.46; color: var(--ink-soft); }
         .beat-copy strong { color: var(--ink-bright); font-weight: 600; }
 
         .cinema-quote {
-            border-left: 2px solid var(--accent);
-            padding: 0.45rem 0 0.45rem 0.95rem;
-            font-family: var(--font-cinema);
-            font-size: clamp(0.92rem, 1.16vw, 1.08rem);
-            letter-spacing: 0.03em;
-            line-height: 1.45;
-            color: var(--ink-bright);
+            border-left: 2px solid var(--accent); padding: 0.38rem 0 0.38rem 0.9rem;
+            font-family: var(--font-cinema); font-size: clamp(0.88rem, 1.08vw, 1.02rem);
+            line-height: 1.46; color: var(--ink-bright);
         }
 
-        /* Pioneer Portraits (Act III) */
-        .pioneer-strip {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.95rem;
-            padding: 0.15rem 0;
+        /* Action Pills & Demo Feedback Readout */
+        .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.2rem; }
+        .cinema-btn {
+            min-height: 44px; padding: 0.56rem 1.24rem; border-radius: 999px;
+            border: 1px solid var(--accent); background: rgba(232, 184, 109, 0.14);
+            color: var(--ink-bright); font-family: var(--font-mono); font-size: 0.7rem;
+            font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
+            cursor: pointer; backdrop-filter: blur(8px); transition: all 0.24s var(--ease-flight);
         }
-        .pioneer-badge { display: inline-flex; align-items: center; gap: 0.55rem; }
-        .pioneer-badge img {
-            width: 44px; height: 44px; border-radius: 50%; object-fit: cover; object-position: center top;
-            border: 1px solid var(--hairline); filter: sepia(20%) contrast(1.06); background: #161412;
-        }
-        .pioneer-badge:first-child img {
-            filter: sepia(45%) brightness(0.76) contrast(1.02);
-        }
-        .pioneer-name { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ink-bright); }
-        .pioneer-year { display: block; font-family: var(--font-mono); font-size: 0.66rem; color: var(--accent); }
+        .cinema-btn:hover { background: rgba(232, 184, 109, 0.3); transform: translateY(-1px); }
+        .cinema-btn.primary { background: var(--accent); color: #050811; font-weight: 700; }
+        .cinema-btn.primary:hover { filter: brightness(1.08); }
 
-        /* Act IX Symmetrical Split Clash */
+        .demo-readout {
+            display: none; padding: 0.44rem 0.85rem; border-radius: 8px;
+            background: rgba(8, 16, 34, 0.88); border: 1px solid rgba(125, 211, 252, 0.45);
+            font-family: var(--font-mono); font-size: 0.73rem; color: #BAE6FD; letter-spacing: 0.04em;
+        }
+        .demo-readout.visible { display: inline-block; }
+
+        /* Symmetrical Pros vs Cons Clash Grid (Station 09) */
         .clash-grid {
-            width: 100%;
-            max-width: min(1200px, 94vw);
-            margin: 0 auto;
-            display: grid;
-            grid-template-columns: 1fr 160px 1fr;
-            align-items: center;
-            gap: 1rem;
+            width: 100%; max-width: min(1200px, 94vw); margin: 0 auto;
+            display: grid; grid-template-columns: 1fr 170px 1fr; align-items: center; gap: 1rem;
         }
-        .clash-card {
-            padding: clamp(0.9rem, 1.8vw, 1.45rem);
-            border-radius: 12px;
-            backdrop-filter: blur(12px);
-        }
-        .clash-card.pros {
-            background: rgba(16, 13, 8, 0.76);
-            border: 1px solid rgba(232, 184, 109, 0.34);
-        }
-        .clash-card.cons {
-            background: rgba(20, 9, 11, 0.76);
-            border: 1px solid rgba(248, 113, 113, 0.34);
-        }
+        .clash-card { padding: clamp(0.85rem, 1.7vw, 1.35rem); border-radius: 12px; backdrop-filter: blur(12px); }
+        .clash-card.pros { background: rgba(18, 14, 7, 0.78); border: 1px solid rgba(232, 184, 109, 0.38); }
+        .clash-card.cons { background: rgba(22, 9, 12, 0.78); border: 1px solid rgba(248, 113, 113, 0.38); }
         .clash-h {
-            font-family: var(--font-cinema);
-            font-size: clamp(1.02rem, 1.35vw, 1.24rem);
-            letter-spacing: 0.14em;
-            margin-bottom: 0.65rem;
-            padding-bottom: 0.4rem;
+            font-family: var(--font-cinema); font-size: clamp(0.98rem, 1.25vw, 1.16rem);
+            letter-spacing: 0.14em; margin-bottom: 0.52rem; padding-bottom: 0.34rem;
             border-bottom: 1px solid currentColor;
         }
         .clash-card.pros .clash-h { color: #F5D08A; }
         .clash-card.cons .clash-h { color: #F87171; }
-        .clash-item { padding: 0.38rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        .clash-item { padding: 0.34rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
         .clash-item:last-child { border-bottom: none; }
-        .clash-item strong { display: block; font-size: clamp(0.84rem, 1vw, 0.94rem); color: var(--ink-bright); }
-        .clash-item span { font-size: clamp(0.75rem, 0.88vw, 0.84rem); color: var(--ink-soft); line-height: 1.38; }
-
-        /* Practical Action Pill (Act I Begin / Act IV Dual-Eye Demo) */
-        .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.25rem; }
-        .cinema-btn {
-            min-height: 44px;
-            padding: 0.62rem 1.4rem;
-            border-radius: 999px;
-            border: 1px solid var(--gold);
-            background: rgba(232, 184, 109, 0.16);
-            color: var(--ink-bright);
-            font-family: var(--font-mono);
-            font-size: 0.74rem;
-            font-weight: 600;
-            letter-spacing: 0.14em;
-            text-transform: uppercase;
-            cursor: pointer;
-            backdrop-filter: blur(8px);
-            transition: all 0.25s var(--ease-dolly);
-        }
-        .cinema-btn:hover { background: rgba(232, 184, 109, 0.3); transform: translateY(-1px); }
-        .cinema-btn.active { background: #60A5FA; border-color: #60A5FA; color: #050811; }
+        .clash-item strong { display: block; font-size: clamp(0.82rem, 0.96vw, 0.91rem); color: var(--ink-bright); }
+        .clash-item span { font-size: clamp(0.74rem, 0.85vw, 0.81rem); color: var(--ink-soft); line-height: 1.36; }
 
         .credits-strip {
-            display: inline-flex;
-            flex-wrap: wrap;
-            gap: 0.55rem;
-            padding: 0.55rem 0;
-            border-top: 1px solid var(--hairline-soft);
-            border-bottom: 1px solid var(--hairline-soft);
-            font-family: var(--font-mono);
-            font-size: 0.76rem;
-            letter-spacing: 0.08em;
-            color: var(--gold);
+            display: inline-flex; flex-wrap: wrap; gap: 0.55rem; padding: 0.48rem 0;
+            border-top: 1px solid var(--hairline-soft); border-bottom: 1px solid var(--hairline-soft);
+            font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; color: var(--gold);
         }
         .editable-credit { padding: 0.1rem 0.25rem; border-radius: 4px; outline: none; }
-        .edit-mode .editable-credit { background: rgba(232, 184, 109, 0.18); box-shadow: 0 0 0 1px var(--gold); cursor: text; }
+        .edit-mode .editable-credit { background: rgba(232, 184, 109, 0.22); box-shadow: 0 0 0 1px var(--gold); cursor: text; }
 
         .finale-question {
-            font-family: var(--font-cinema);
-            font-size: clamp(1.75rem, 3.6vw, 3.2rem);
-            letter-spacing: 0.14em;
-            color: #F5D08A;
-            text-shadow: 0 0 40px rgba(245, 208, 138, 0.45);
-            padding-top: 0.4rem;
+            font-family: var(--font-cinema); font-size: clamp(1.6rem, 3.3vw, 2.9rem);
+            letter-spacing: 0.14em; color: #F5D08A; text-shadow: 0 0 42px rgba(245, 208, 138, 0.45);
         }
 
-        /* =========================================================
-           PRACTICAL PRESENTER TELEPROMPTER DOCK (PRESS T OR CLICK)
-           Shows exact spoken beats, stage cues, timer & next slide!
-           ========================================================= */
+        /* Floating Orbit Hint Pill */
+        .orbit-hint {
+            position: fixed; right: clamp(1rem, 3vw, 2.6rem); bottom: calc(var(--bar-bot) + 14px);
+            z-index: 25; display: inline-flex; align-items: center; gap: 0.45rem;
+            padding: 0.34rem 0.78rem; border-radius: 999px;
+            background: rgba(5, 9, 18, 0.76); border: 1px solid rgba(232, 184, 109, 0.28);
+            backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 0.64rem;
+            letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        .orbit-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+
+        /* Presenter Teleprompter Dock (Press T) */
         .teleprompter-dock {
-            position: fixed;
-            right: clamp(1rem, 3vw, 2.8rem);
-            bottom: calc(var(--bar-bot) + 12px);
-            width: min(560px, calc(100vw - 2rem));
-            max-height: 44vh;
-            overflow-y: auto;
-            z-index: 48;
-            padding: 1.05rem 1.25rem;
-            border-radius: 12px;
-            background: rgba(7, 9, 14, 0.96);
-            border: 1px solid var(--hairline);
-            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.88);
-            opacity: 0;
-            pointer-events: none;
-            transform: translateY(14px);
-            transition: opacity 0.28s ease, transform 0.3s var(--ease-dolly);
+            position: fixed; right: clamp(1rem, 3vw, 2.8rem); bottom: calc(var(--bar-bot) + 12px);
+            width: min(560px, calc(100vw - 2rem)); max-height: 46vh; overflow-y: auto; z-index: 48;
+            padding: 1.05rem 1.25rem; border-radius: 12px;
+            background: rgba(6, 9, 16, 0.96); border: 1px solid var(--hairline);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
+            opacity: 0; pointer-events: none; transform: translateY(14px);
+            transition: opacity 0.26s ease, transform 0.28s var(--ease-flight);
         }
         .teleprompter-dock.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
-
         .tp-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.75rem;
-            padding-bottom: 0.55rem;
-            margin-bottom: 0.65rem;
-            border-bottom: 1px solid var(--hairline-soft);
-            font-family: var(--font-mono);
-            font-size: 0.69rem;
-            letter-spacing: 0.12em;
-            text-transform: uppercase;
-            color: var(--gold);
+            display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+            padding-bottom: 0.52rem; margin-bottom: 0.62rem; border-bottom: 1px solid var(--hairline-soft);
+            font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--gold);
         }
-
         .tp-beats { list-style: none; display: flex; flex-direction: column; gap: 0.52rem; }
         .tp-beats li {
-            font-size: 0.9rem;
-            line-height: 1.54;
-            color: #F3EFE8;
-            padding-left: 0.7rem;
-            border-left: 2px solid var(--accent);
+            font-size: 0.9rem; line-height: 1.54; color: #F5F2EB;
+            padding-left: 0.7rem; border-left: 2px solid var(--accent);
         }
         .tp-cue {
-            display: inline-block;
-            font-family: var(--font-mono);
-            font-size: 0.66rem;
-            letter-spacing: 0.08em;
-            color: #050608;
-            background: var(--gold);
-            padding: 0.08rem 0.42rem;
-            border-radius: 4px;
-            margin-right: 0.45rem;
-            vertical-align: middle;
+            display: inline-block; font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700;
+            color: #050811; background: var(--gold); padding: 0.08rem 0.4rem; border-radius: 4px;
+            margin-right: 0.42rem;
         }
-
         .tp-footer {
-            margin-top: 0.75rem;
-            padding-top: 0.55rem;
-            border-top: 1px solid var(--hairline-soft);
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 0.6rem;
-            font-family: var(--font-mono);
-            font-size: 0.68rem;
-            color: var(--ink-muted);
+            margin-top: 0.72rem; padding-top: 0.52rem; border-top: 1px solid var(--hairline-soft);
+            display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+            font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-muted);
         }
 
-        /* =========================================================
-           BOTTOM LETTERBOX CONTROLS & FILM SCRUBBER
-           ========================================================= */
-        .bar-left, .bar-right { display: flex; align-items: center; gap: 0.24rem; }
+        /* Bottom Bar Controls & 11-Station Star Scrubber */
+        .bar-left, .bar-right { display: flex; align-items: center; gap: 0.22rem; }
         .bar-btn {
-            min-width: 38px;
-            min-height: 38px;
-            padding: 0 0.58rem;
-            border: 1px solid transparent;
-            border-radius: 999px;
-            background: transparent;
-            color: var(--ink-soft);
-            font-family: var(--font-mono);
-            font-size: 0.68rem;
-            letter-spacing: 0.08em;
-            text-transform: uppercase;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            white-space: nowrap;
+            min-width: 36px; min-height: 36px; padding: 0 0.56rem;
+            border: 1px solid transparent; border-radius: 999px; background: transparent;
+            color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.66rem;
+            letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
+            display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
             transition: all 0.2s ease;
         }
         .bar-btn:hover { color: var(--ink-bright); background: rgba(255, 255, 255, 0.08); }
-        .bar-btn.is-active { background: var(--gold); color: #050608; font-weight: 700; }
+        .bar-btn.is-active { background: var(--gold); color: #050811; font-weight: 700; }
+        .act-counter { color: var(--ink-bright); padding: 0 0.34rem; font-size: 0.72rem; white-space: nowrap; }
 
-        .act-counter { color: var(--ink-bright); padding: 0 0.35rem; font-size: 0.72rem; white-space: nowrap; }
+        .film-scrubber { display: flex; align-items: center; gap: 4px; }
+        .scrub-frame { width: 22px; height: 28px; border: none; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .scrub-pip { width: 15px; height: 3px; border-radius: 2px; background: rgba(250, 246, 238, 0.22); transition: all 0.3s ease; }
+        .scrub-frame:hover .scrub-pip { background: rgba(250, 246, 238, 0.62); }
+        .scrub-frame.active .scrub-pip { height: 5px; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
 
-        .film-scrubber { display: flex; align-items: center; gap: 5px; }
-        .scrub-frame { width: 24px; height: 28px; border: none; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        .scrub-pip { width: 18px; height: 3px; border-radius: 2px; background: rgba(250, 246, 238, 0.22); transition: all 0.3s ease; }
-        .scrub-frame:hover .scrub-pip { background: rgba(250, 246, 238, 0.6); }
-        .scrub-frame.active .scrub-pip { height: 5px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
-
-        /* =========================================================
-           RESPONSIVE MOBILE & COMPACT HEIGHTS
-           ========================================================= */
         @media (max-width: 900px) {
-            .cinema-scrim {
-                background: linear-gradient(to top, rgba(4, 5, 8, 0.94) 44%, rgba(4, 5, 8, 0.56) 68%, rgba(4, 5, 8, 0.16) 100%);
-            }
-            .slide-panel {
-                justify-content: flex-start;
-                overflow-y: auto;
-                padding: 0.9rem 1.05rem 1.05rem;
-            }
-            .story-col { max-width: 100%; gap: 0.45rem; margin-top: auto; }
+            .cinema-scrim { background: linear-gradient(to top, rgba(3, 5, 11, 0.94) 48%, rgba(3, 5, 11, 0.45) 72%, rgba(3, 5, 11, 0.12) 100%); }
+            .station-panel { justify-content: flex-start; overflow-y: auto; padding: 0.9rem 1rem 1rem; }
+            .story-col { max-width: 100%; gap: 0.42rem; margin-top: auto; }
             .center-col { margin: auto 0; }
-            .cinema-title { font-size: clamp(1.32rem, 5.6vw, 1.92rem); }
-            .cinema-lead { font-size: 0.8rem; line-height: 1.42; }
-            .beat-row { grid-template-columns: 80px 1fr; padding: 0.36rem 0; }
-            .beat-copy { font-size: 0.76rem; }
-            .clash-grid { grid-template-columns: 1fr; gap: 0.48rem; }
+            .cinema-title { font-size: clamp(1.28rem, 5.4vw, 1.85rem); }
+            .cinema-lead { font-size: 0.78rem; line-height: 1.4; }
+            .beat-row { grid-template-columns: 78px 1fr; padding: 0.32rem 0; }
+            .beat-copy { font-size: 0.74rem; }
+            .pioneer-badge img { width: 30px; height: 30px; }
+            .clash-grid { grid-template-columns: 1fr; gap: 0.45rem; }
             .clash-vs { display: none; }
-            .clash-card { padding: 0.56rem 0.78rem; }
-            .clash-h { font-size: 0.9rem; margin-bottom: 0.36rem; padding-bottom: 0.24rem; }
+            .clash-card { padding: 0.55rem 0.75rem; }
             .clash-item { padding: 0.18rem 0; }
-            .clash-item strong { font-size: 0.78rem; }
-            .clash-item span { font-size: 0.7rem; line-height: 1.3; }
-            .pioneer-badge img { width: 34px; height: 34px; }
-            .film-scrubber, .top-center, #popoutBtn, #editBtn, #fsBtn, .holo-hint { display: none; }
-            .bar-btn { min-width: 34px; padding: 0 0.42rem; font-size: 0.62rem; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .world-layer img { animation: none; }
-            .world-layer, .slide-panel { transition-duration: 0.2s !important; }
+            .film-scrubber, .top-center, #popoutBtn, #editBtn, #fsBtn, .orbit-hint { display: none; }
         }
     </style>
 </head>
 <body>
+    <div class="ambient-worlds" id="ambientWorlds" aria-hidden="true"></div>
+    <canvas id="vr-world-canvas" aria-hidden="true"></canvas>
+    <div class="cinema-scrim" id="cinemaScrim" aria-hidden="true"></div>
 
-    <!-- SEAMLESS 3D DEPTH-DOLLY PHOTOREALISTIC CINEMA WORLDS -->
-    <div class="world-viewport" aria-hidden="true">
-        <div class="world-parallax" id="worldParallax"></div>
-    </div>
-
-    <!-- OPTIONAL PRACTICAL DEMO: DUAL-EYE STEREOSCOPIC LENS SPLIT (ACT IV) -->
+    <!-- Optional Live Dual-Eye Stereoscopic Lens Split Demo (Station 04) -->
     <div class="stereo-overlay" id="stereoOverlay" aria-hidden="true">
         <div class="stereo-eye left">
             <img src="./assets/world-03.png" alt="">
@@ -666,328 +336,77 @@
         </div>
     </div>
 
-    <!-- LIVE THREE.JS VOLUMETRIC ATMOSPHERE PARTICLES -->
-    <canvas id="atmosphere-canvas" aria-hidden="true"></canvas>
-    <div class="cinema-scrim" id="cinemaScrim" aria-hidden="true"></div>
-    <div class="film-grain" aria-hidden="true"></div>
-
-    <!-- TOP ANAMORPHIC LETTERBOX -->
     <header class="letterbox-top">
-        <span class="rec-badge"><span class="rec-dot"></span><span id="topActTag">ACT I — PROLOGUE</span></span>
-        <span class="top-center">VIRTUAL REALITY · BEYOND THE SCREEN</span>
-        <span id="timerDisplay">TALK 00:00</span>
+        <span class="rec-badge"><span class="rec-dot"></span><span id="topStationTag">STATION 01 — PROLOGUE</span></span>
+        <span class="top-center telemetry-tag" id="topTelemetry">MARS ORBIT · IMMERSION 100%</span>
+        <span id="timerDisplay">FLIGHT 00:00</span>
     </header>
 
-    <!-- ALL 11 SLIDE PANELS (CROSS-DISSOLVE SMOOTHLY IN PLACE) -->
-    <main class="slides-container" id="slidesContainer" aria-live="polite"></main>
+    <main class="stations-layer" id="stationsLayer" aria-live="polite"></main>
 
-    <!-- PRACTICAL PRESENTER TELEPROMPTER DOCK (PRESS T OR CLICK CUE) -->
-    <aside class="teleprompter-dock" id="teleprompterDock" aria-label="Presenter Cue & Teleprompter" aria-hidden="true">
+    <div class="orbit-hint" id="orbitHint" aria-hidden="true">
+        <span class="orbit-dot"></span>
+        <span>Live 3D Flight · Drag 360° to Inspect</span>
+    </div>
+
+    <aside class="teleprompter-dock" id="teleprompterDock" aria-label="Presenter Teleprompter" aria-hidden="true">
         <div class="tp-header">
-            <span id="tpTitle">PRESENTER CUE — ACT I</span>
+            <span id="tpTitle">PRESENTER CUE — STATION 01</span>
             <span id="tpClock">00:00 / 07:00</span>
         </div>
         <ul class="tp-beats" id="tpBeats"></ul>
         <div class="tp-footer">
-            <span id="tpNext">UP NEXT: ACT II — WHAT IS VIRTUAL REALITY?</span>
-            <button class="bar-btn is-active" id="openConsoleInsideBtn" type="button" style="min-height:30px;padding:0 0.7rem;">Open 2nd-Screen Console ↗</button>
+            <span id="tpNext">UP NEXT: STATION 02 — WHAT IS VR</span>
+            <button class="bar-btn is-active" id="openConsoleInsideBtn" type="button" style="min-height:30px;padding:0 0.7rem;">2nd-Screen Console ↗</button>
         </div>
     </aside>
 
-    <!-- INTERACTIVE 3D HOLOGRAM HINT PILL -->
-    <div class="holo-hint" id="holoHint" aria-hidden="true">
-        <span class="holo-hint-dot"></span>
-        <span>3D VFX · Drag to Orbit</span>
-    </div>
-
-    <!-- BOTTOM ANAMORPHIC CONTROLS -->
-    <footer class="letterbox-bottom" aria-label="Presentation Navigation">
+    <footer class="letterbox-bottom" aria-label="Flight Navigation">
         <div class="bar-left">
-            <button class="bar-btn" id="prevBtn" type="button" aria-label="Previous slide">←</button>
+            <button class="bar-btn" id="prevBtn" type="button" aria-label="Previous station">←</button>
             <span class="act-counter" id="actCounter">01 / 11</span>
-            <button class="bar-btn" id="nextBtn" type="button" aria-label="Next slide">→</button>
-            <button class="bar-btn" id="cueBtn" type="button" title="Presenter Teleprompter (T)">Cue (T)</button>
-            <button class="bar-btn" id="popoutBtn" type="button" title="Open Synchronized Presenter Screen (P)">Presenter Screen ↗</button>
-            <button class="bar-btn" id="holoBtn" type="button" title="Toggle 3D Hologram Overlays (H)">3D: On</button>
-            <button class="bar-btn" id="audioBtn" type="button" title="Toggle Cinema Score (S)">Score: On</button>
+            <button class="bar-btn" id="nextBtn" type="button" aria-label="Next station">→</button>
+            <button class="bar-btn" id="cueBtn" type="button" title="Presenter Cues (T)">Cue (T)</button>
+            <button class="bar-btn" id="popoutBtn" type="button" title="Open 2nd-Screen Presenter Console (P)">Presenter ↗</button>
+            <button class="bar-btn" id="audioBtn" type="button" title="Toggle Cosmic Score &amp; FX (S)">Score: On</button>
             <button class="bar-btn" id="editBtn" type="button" title="Edit Name/University (E)">Edit</button>
             <button class="bar-btn" id="fsBtn" type="button" title="Fullscreen (F)">⛶</button>
         </div>
         <div class="bar-right">
-            <div class="film-scrubber" id="filmScrubber" role="tablist" aria-label="11 Acts Timeline"></div>
+            <div class="film-scrubber" id="filmScrubber" role="tablist" aria-label="11 Stations Flight Path"></div>
         </div>
     </footer>
 
     <script src="./lib/three.min.js"></script>
-
+    <script src="./data.js"></script>
+    <script src="./world3d.js"></script>
     <script>
     (function () {
         'use strict';
 
-        /* =========================================================
-           1. THE 11-ACT CINEMATIC STORY + PRESENTER CUE CARDS
-           ========================================================= */
-        const ACTS = [
-            {
-                roman: 'ACT I',
-                short: 'Prologue',
-                img: './assets/world-00.png',
-                accent: '#E07A47',
-                particleColor: '#F5B882',
-                scrimMode: 'left',
-                chord: [146.83, 220.0, 293.66],
-                kicker: 'ACT I · THE HOOK',
-                title: 'TRAVEL TO <em>MARS</em>.<br>RETURN BEFORE THIS TALK ENDS.',
-                lead: 'Perform a precise surgery without ever holding a scalpel in your life. <strong>This is not science fiction — this is Virtual Reality.</strong>',
-                isCover: true,
-                cues: [
-                    { tag: 'HOOK', text: 'Look at the audience and ask slowly: "What if I told you that you can travel to Mars right now—and return before my presentation ends?"' },
-                    { tag: 'PAUSE 2s', text: 'Let the question land, then ask: "And what if you could perform a precise surgery without ever touching a scalpel in your life?"' },
-                    { tag: 'DELIVER', text: '"No, this is not science fiction. This is Virtual Reality—and this is exactly what VR makes possible in real life."' }
-                ]
-            },
-            {
-                roman: 'ACT II',
-                short: 'What Is VR',
-                img: './assets/world-01.png',
-                accent: '#E8B86D',
-                particleColor: '#F5D08A',
-                scrimMode: 'left',
-                chord: [164.81, 246.94, 329.63],
-                kicker: 'ACT II · THE PORTAL',
-                title: 'NOT A SCREEN.<br>A <em>LIVING WORLD</em>.',
-                lead: 'Virtual Reality transports you from your physical room into an interactive three-dimensional digital universe.',
-                beats: [
-                    { tag: 'SEE', copy: '<strong>360° Depth Immersion</strong> wraps your entire field of vision in real scale.' },
-                    { tag: 'HEAR', copy: '<strong>Spatial 3D Audio</strong> surrounds you with realistic directional sound.' },
-                    { tag: 'INTERACT', copy: '<strong>Full Presence</strong> lets you live inside the experience instead of watching it.' }
-                ],
-                cues: [
-                    { tag: 'DEFINE', text: '"Virtual Reality is a technology that transports you from your real world into a three-dimensional digital world."' },
-                    { tag: 'EMPHASIS', text: '"You don’t just watch a flat screen—you see, hear, and interact with everything as if you are truly living inside it."' },
-                    { tag: 'ROADMAP', text: '"Next, we will discover how it started, how it works, where it changes lives, and its real advantages and risks."' }
-                ]
-            },
-            {
-                roman: 'ACT III',
-                short: 'Origins',
-                img: './assets/world-02.png',
-                accent: '#D99B4E',
-                particleColor: '#E8B86D',
-                scrimMode: 'left',
-                chord: [174.61, 261.63, 349.23],
-                kicker: 'ACT III · 1962 — 1987',
-                title: 'THE <em>PIONEERS</em> OF REALITY',
-                lead: 'Decades before modern headsets, three visionaries laid the foundations of simulated worlds.',
-                pioneers: [
-                    { img: './assets/pioneers/sensorama.png', name: 'Morton Heilig', year: '1962 · Sensorama' },
-                    { img: './assets/pioneers/sutherland.jpg', name: 'Ivan Sutherland', year: '1968 · First HMD' },
-                    { img: './assets/pioneers/lanier.jpg', name: 'Jaron Lanier', year: '1987 · Coined VR' }
-                ],
-                beats: [
-                    { tag: '1962', copy: '<strong>Sensorama</strong> — Morton Heilig built the first multi-sensory reality machine.' },
-                    { tag: '1968', copy: '<strong>The Sword of Damocles</strong> — Ivan Sutherland created the first VR headset in history.' },
-                    { tag: '1987', copy: '<strong>"Virtual Reality"</strong> — Jaron Lanier coined the term for the very first time.' }
-                ],
-                cues: [
-                    { tag: '1962', text: '"The idea began in 1962 with scientist Morton Heilig, who created Sensorama—the first machine to simulate multi-sensory reality."' },
-                    { tag: '1968', text: '"In 1968, Ivan Sutherland built the first VR headset in history, called The Sword of Damocles because it hung from the ceiling."' },
-                    { tag: '1987', text: '"And in 1987, Jaron Lanier officially coined the term Virtual Reality for the first time."' }
-                ]
-            },
-            {
-                roman: 'ACT IV',
-                short: 'How It Works',
-                img: './assets/world-03.png',
-                accent: '#60A5FA',
-                particleColor: '#93C5FD',
-                scrimMode: 'left',
-                chord: [196.0, 293.66, 392.0],
-                kicker: 'ACT IV · OPTICS & 6DoF SENSORS',
-                title: 'HOW YOUR BRAIN <em>BELIEVES IT</em>',
-                lead: 'The moment the headset closes over your eyes, dual optics and precision sensors synchronize with human perception.',
-                hasStereoDemo: true,
-                beats: [
-                    { tag: '01 OPTICS', copy: '<strong>Two Offset Images</strong> — one for each eye—merged by your brain into true 3D depth.' },
-                    { tag: '02 SENSORS', copy: '<strong>Head &amp; Hand Tracking</strong> follows every tilt and movement in milliseconds.' },
-                    { tag: '03 PRESENCE', copy: '<strong>Living Sync</strong> — look right and the world turns with you; move and it moves around you.' }
-                ],
-                cues: [
-                    { tag: 'EXPLAIN', text: '"How does VR work? When you wear the headset, the screen displays two slightly different images—one for each eye—and your brain merges them into real 3D depth."' },
-                    { tag: 'LIVE DEMO', text: 'Click [ Demo: Split Dual-Eye View ] for 3 seconds to visually show the audience Left Eye vs Right Eye, then click again to fuse back!' },
-                    { tag: 'CONCLUDE', text: '"At the same moment, sensors track your head and hands. Look right and the world looks with you—that is why you feel inside it."' }
-                ]
-            },
-            {
-                roman: 'ACT V',
-                short: 'VR · AR · MR',
-                img: './assets/world-04.png',
-                accent: '#E8B86D',
-                particleColor: '#7DD3FC',
-                scrimMode: 'left',
-                chord: [220.0, 329.63, 440.0],
-                kicker: 'ACT V · THE REALITY SPECTRUM',
-                title: 'THREE TYPES OF <em>REALITY</em>',
-                lead: 'From total digital immersion to seamless fusion with the physical room around you.',
-                beats: [
-                    { tag: 'VR', copy: '<strong>Virtual Reality</strong> — Enter a fully digital world, completely separated from physical reality.' },
-                    { tag: 'AR', copy: '<strong>Augmented Reality</strong> — Adds digital elements to your real world without separating you from it.' },
-                    { tag: 'MR', copy: '<strong>Mixed Reality</strong> — Merges both worlds so digital objects physically interact with your room.' }
-                ],
-                quote: '“The first takes you to another world, the second adds to your world, and the third merges them together.”',
-                cues: [
-                    { tag: 'COMPARE', text: 'Point across the 3 types clearly: "VR puts you in a 100% digital world; AR overlays digital elements onto your real room; MR merges both so they interact physically."' },
-                    { tag: 'PUNCHLINE', text: 'Deliver the summary slowly and clearly: "In short: the first takes you to another world, the second adds to your world, and the third merges them together."' }
-                ]
-            },
-            {
-                roman: 'ACT VI',
-                short: 'Human Mastery',
-                img: './assets/world-05.png',
-                accent: '#38B2AC',
-                particleColor: '#5EEAD4',
-                scrimMode: 'left',
-                chord: [174.61, 261.63, 392.0],
-                kicker: 'ACT VI · REAL-WORLD IMPACT',
-                title: 'MASTERY WITHOUT <em>FEAR</em>',
-                lead: 'Turning medicine, education, and aviation into safe, repeatable proving grounds.',
-                beats: [
-                    { tag: 'MEDICINE', copy: '<strong>Zero-Risk Surgery</strong> — Practice your first operation calmly before entering the real operating room.' },
-                    { tag: 'EDUCATION', copy: '<strong>Living History</strong> — Students no longer just read history; they walk through it and live it.' },
-                    { tag: 'TRAINING', copy: '<strong>Pilots &amp; Astronauts</strong> — Learn to fly on the ground and rehearse space missions without fear.' }
-                ],
-                cues: [
-                    { tag: 'MEDICINE', text: '"In Medicine, surgeons practice their first operation without fear, reaching the real operating room with calm confidence."' },
-                    { tag: 'EDUCATION', text: '"In Education, students travel through history instead of memorizing pages—they no longer read history, they live it."' },
-                    { tag: 'TRAINING', text: '"In Training, pilots learn to fly safely on the ground and astronauts rehearse every step before launch."' }
-                ]
-            },
-            {
-                roman: 'ACT VII',
-                short: 'High Stakes',
-                img: './assets/world-06.png',
-                accent: '#F59E0B',
-                particleColor: '#60A5FA',
-                scrimMode: 'left',
-                chord: [146.83, 220.0, 329.63],
-                kicker: 'ACT VII · HIGH-STAKES & CINEMA',
-                title: 'DEFENSE, <em>CYBER</em> &amp; ENTERTAINMENT',
-                lead: 'Raising operational readiness under pressure while transforming modern storytelling.',
-                beats: [
-                    { tag: 'ARMY', copy: '<strong>Tactical Simulation</strong> — Soldiers rehearse military plans and raids in realistic environments, raising readiness.' },
-                    { tag: 'CYBER SEC', copy: '<strong>Live Breach Training</strong> — Engineers counter simulated cyber attacks on company systems with confidence and zero stress.' },
-                    { tag: 'CINEMA', copy: '<strong>Immersive Entertainment</strong> — Live directly inside games and movies instead of merely watching them.' }
-                ],
-                cues: [
-                    { tag: 'ARMY', text: '"In the Army, VR trains soldiers on tactical plans and raids in realistic environments—improving performance and military readiness."' },
-                    { tag: 'CYBER', text: '"In Cyber Security, engineers rehearse countering live cyber attacks against their company’s network—building decisive confidence without fear or real damage."' },
-                    { tag: 'ENTERTAIN', text: '"And in Entertainment, VR lets you step directly inside the movie or game instead of watching from outside."' }
-                ]
-            },
-            {
-                roman: 'ACT VIII',
-                short: 'The Trinity',
-                img: './assets/world-07.png',
-                accent: '#E8B86D',
-                particleColor: '#60A5FA',
-                scrimMode: 'left',
-                chord: [196.0, 293.66, 440.0],
-                kicker: 'ACT VIII · THE CONVERGENCE',
-                title: 'THE WORLD, THE MIND &amp; <em>THE SHIELD</em>',
-                lead: 'Virtual Reality is no longer isolated—it unites with Artificial Intelligence and Cyber Security.',
-                beats: [
-                    { tag: 'VR · WORLD', copy: '<strong>The Spatial Realm</strong> — Immersive worlds where humans learn, build, and connect.' },
-                    { tag: 'AI · MIND', copy: '<strong>Adaptive Intelligence</strong> — Learns from your actions to craft smarter, deeply personalized worlds.' },
-                    { tag: 'CYBER · SHIELD', copy: '<strong>Digital Armor</strong> — Protects user identity and data from hacking so the experience stays safe.' }
-                ],
-                cues: [
-                    { tag: 'SYNTHESIS', text: '"Virtual Reality is no longer a separate world—it is closely united with Artificial Intelligence and Cyber Security."' },
-                    { tag: 'METAPHOR', text: '"Think of it this way: AI is the MIND that makes the virtual world smarter and personal. Cyber Security is the SHIELD that guards your data and identity from hacking."' },
-                    { tag: 'RESULT', text: '"Together, intelligence and protection create a more advanced and safer future."' }
-                ]
-            },
-            {
-                roman: 'ACT IX',
-                short: 'Balance',
-                img: './assets/world-08.png',
-                accent: '#E8B86D',
-                particleColor: '#E8B86D',
-                scrimMode: 'split',
-                chord: [164.81, 246.94, 311.13],
-                kicker: 'ACT IX · PROMISE VS. RISK',
-                title: 'THE <em>DOUBLE-EDGED</em> REALITY',
-                isClash: true,
-                pros: [
-                    { t: '1. Unforgettable Experience', d: 'You live information instead of watching it—staying in memory faster and longer.' },
-                    { t: '2. Mistakes Without a Price', d: 'Make mistakes and try again without losing anything or risking lives.' },
-                    { t: '3. Breaking Space & Time', d: 'Visit distant worlds or past eras while sitting right in your room.' },
-                    { t: '4. Learning Made For You', d: 'Virtual worlds adapt dynamically to your exact level and speed.' }
-                ],
-                cons: [
-                    { t: '1. High Cost', d: 'Advanced VR headsets and hardware remain expensive and unequal in access.' },
-                    { t: '2. Physical Exhaustion', d: 'Extended sessions can cause dizziness, eye strain, and lost focus.' },
-                    { t: '3. Isolation From Reality', d: 'Deep attachment risks pulling us away from real people and real life.' },
-                    { t: '4. Privacy Risk', d: 'You enter with your voice, gaze, and movements—any hack is deeply personal.' }
-                ],
-                cues: [
-                    { tag: 'PROS', text: 'Gesture left: "VR gives us 4 huge advantages: unforgettable lived memory, mistakes without a price, breaking limits of place and time, and adaptive learning."' },
-                    { tag: 'CONS', text: 'Gesture right: "Yet we must stay honest about 4 real risks: high cost, physical eye strain and dizziness, isolation from real life, and biometric privacy risk—because any hack of VR is a hack of you personally."' }
-                ]
-            },
-            {
-                roman: 'ACT X',
-                short: 'The Future',
-                img: './assets/world-09.png',
-                accent: '#F2C97D',
-                particleColor: '#F5D08A',
-                scrimMode: 'left',
-                chord: [220.0, 329.63, 493.88],
-                kicker: 'ACT X · HORIZON 2035',
-                title: 'NOT A SCREEN YOU WATCH—<br>A WORLD YOU <em>ENTER</em>',
-                lead: 'Virtual Reality will weave into daily work, education, and human connection across continents.',
-                beats: [
-                    { tag: 'DAILY LIFE', copy: '<strong>Work, Learn &amp; Meet</strong> inside shared virtual spaces as if standing in the same room.' },
-                    { tag: 'EMPATHIC AI', copy: '<strong>Emotion-Aware AI</strong> that understands your feelings and builds worlds shaped like your dreams.' },
-                    { tag: 'GUARDIAN', copy: '<strong>Cyber Security First</strong> — protecting our minds, data, and digital lives inside this new world.' }
-                ],
-                quote: '“Whoever controls this future is the one who understands now how to unite intelligence, reality, and protection.”',
-                cues: [
-                    { tag: 'VISION', text: '"The future will not be a screen you look at—it will be a world you enter. We will learn, work, and meet in VR as if in the same room."' },
-                    { tag: 'AI + CYBER', text: '"AI will understand our feelings and craft dreamlike worlds—making Cyber Security more vital than ever to protect our minds and lives."' },
-                    { tag: 'KEY LINE', text: '"Whoever leads this future is the one who understands today how to combine intelligence, reality, and protection."' }
-                ]
-            },
-            {
-                roman: 'ACT XI',
-                short: 'Finale',
-                img: './assets/world-10.png',
-                accent: '#F5D08A',
-                particleColor: '#F5D08A',
-                scrimMode: 'center',
-                chord: [146.83, 220.0, 293.66, 440.0],
-                kicker: 'ACT XI · CONCLUSION',
-                title: 'THE BEGINNING OF A <em>NEW ERA</em>',
-                lead: 'Virtual Reality is not just a game or a gadget—it unites <strong>machine intelligence</strong>, <strong>human imagination</strong>, and <strong>digital security</strong>. We are no longer predicting the future; we are building it with our own hands.',
-                isFinale: true,
-                finaleQuestion: 'ARE WE READY TO LEAD IT?',
-                cues: [
-                    { tag: 'CLOSING', text: 'Slow down your voice: "In the end, Virtual Reality is not just a game—it is the beginning of a new era combining machine intelligence, human imagination, and technology security."' },
-                    { tag: 'PAUSE 2s', text: '"We are no longer just talking about the future—we are making it with our own hands."' },
-                    { tag: 'FINALE', text: '"So the question is no longer: Will this world change our lives? The question has become: Are we ready to lead it? Thank you."' }
-                ]
-            }
-        ];
+        const STATIONS = window.VR_STATIONS || [];
+        const ambientWorlds = document.getElementById('ambientWorlds');
+        const stationsLayer = document.getElementById('stationsLayer');
+        const filmScrubber = document.getElementById('filmScrubber');
+        const cinemaScrim = document.getElementById('cinemaScrim');
+        const stereoOverlay = document.getElementById('stereoOverlay');
+        const topStationTag = document.getElementById('topStationTag');
+        const topTelemetry = document.getElementById('topTelemetry');
+        const actCounter = document.getElementById('actCounter');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const tpDock = document.getElementById('teleprompterDock');
+        const tpTitle = document.getElementById('tpTitle');
+        const tpBeats = document.getElementById('tpBeats');
+        const tpNext = document.getElementById('tpNext');
+        const tpClock = document.getElementById('tpClock');
+        const orbitHint = document.getElementById('orbitHint');
 
         /* =========================================================
-           2. REFINED CINEMA SOUND ENGINE (SOFT HANS-ZIMMER SCORE)
+           WEB AUDIO SCORE — Flight Swoop + Shimmering Star Chime + Demo Ping
+           (Adopted & enhanced from The Quantum Odyssey!)
            ========================================================= */
-        class CinemaScore {
-            constructor() {
-                this.enabled = true;
-                this.ctx = null;
-                this.master = null;
-                this.droneStarted = false;
-            }
+        class VRScore {
+            constructor() { this.enabled = true; this.ctx = null; this.master = null; this.started = false; }
             ensure() {
                 if (!this.enabled) return false;
                 if (!this.ctx) {
@@ -999,1374 +418,128 @@
                     this.master.connect(this.ctx.destination);
                 }
                 if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
-                if (!this.droneStarted && this.ctx.state === 'running') this.startPad();
+                if (!this.started && this.ctx.state === 'running') this.startDrone();
                 return this.ctx.state === 'running';
             }
-            startPad() {
-                this.droneStarted = true;
+            startDrone() {
+                this.started = true;
                 const t = this.ctx.currentTime;
-                const lp = this.ctx.createBiquadFilter();
-                lp.type = 'lowpass';
-                lp.frequency.setValueAtTime(175, t);
-                const g = this.ctx.createGain();
-                g.gain.setValueAtTime(0.0001, t);
-                g.gain.linearRampToValueAtTime(0.09, t + 2.5);
-                lp.connect(g);
-                g.connect(this.master);
-                [73.42, 110.0].forEach((f, i) => {
-                    const o = this.ctx.createOscillator();
-                    o.type = i === 0 ? 'sine' : 'triangle';
-                    o.frequency.value = f;
-                    const og = this.ctx.createGain();
-                    og.gain.value = i === 0 ? 0.65 : 0.2;
-                    o.connect(og);
-                    og.connect(lp);
-                    o.start(t);
+                const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 185;
+                const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.085, t + 2.2);
+                lp.connect(g); g.connect(this.master);
+                [65.41, 98.0].forEach((f, i) => {
+                    const o = this.ctx.createOscillator(); o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = f;
+                    const og = this.ctx.createGain(); og.gain.value = i === 0 ? 0.62 : 0.2;
+                    o.connect(og); og.connect(lp); o.start(t);
                 });
             }
-            playDollySwell(chord) {
+            playFlightSwoop(chord) {
                 if (!this.ensure()) return;
                 const t = this.ctx.currentTime;
-                const lp = this.ctx.createBiquadFilter();
-                lp.type = 'lowpass';
+                const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
                 lp.frequency.setValueAtTime(160, t);
-                lp.frequency.exponentialRampToValueAtTime(720, t + 0.55);
-                lp.frequency.exponentialRampToValueAtTime(180, t + 1.5);
+                lp.frequency.exponentialRampToValueAtTime(900, t + 0.55);
+                lp.frequency.exponentialRampToValueAtTime(190, t + 1.5);
                 lp.connect(this.master);
                 (chord || [146.83, 220, 293.66]).forEach((f, idx) => {
-                    const o = this.ctx.createOscillator();
-                    const g = this.ctx.createGain();
-                    o.type = 'sine';
-                    o.frequency.setValueAtTime(f, t);
+                    const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+                    o.type = 'sine'; o.frequency.setValueAtTime(f, t);
                     g.gain.setValueAtTime(0.0001, t);
-                    g.gain.linearRampToValueAtTime(0.06 / (idx + 1), t + 0.35);
+                    g.gain.linearRampToValueAtTime(0.058 / (idx + 1), t + 0.32);
                     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.55);
-                    o.connect(g);
-                    g.connect(lp);
-                    o.start(t);
-                    o.stop(t + 1.6);
+                    o.connect(g); g.connect(lp); o.start(t); o.stop(t + 1.6);
+                });
+                // Subtle ascending star-glint shimmer when guiding star jumps along the rail
+                [880, 1318.5].forEach((f, i) => {
+                    const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+                    o.type = 'sine'; o.frequency.setValueAtTime(f, t + 0.08 + i * 0.09);
+                    g.gain.setValueAtTime(0.0001, t + 0.08 + i * 0.09);
+                    g.gain.linearRampToValueAtTime(0.032, t + 0.14 + i * 0.09);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72 + i * 0.09);
+                    o.connect(g); g.connect(this.master); o.start(t + 0.08 + i * 0.09); o.stop(t + 0.78 + i * 0.09);
+                });
+            }
+            playDemoPing() {
+                if (!this.ensure()) return;
+                const t = this.ctx.currentTime;
+                [523.25, 783.99].forEach((f, i) => {
+                    const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+                    o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.06);
+                    g.gain.setValueAtTime(0.0001, t + i * 0.06);
+                    g.gain.linearRampToValueAtTime(0.08, t + i * 0.06 + 0.03);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.06 + 0.45);
+                    o.connect(g); g.connect(this.master); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.5);
                 });
             }
             toggle() {
                 this.enabled = !this.enabled;
-                if (this.master && this.ctx) {
-                    this.master.gain.setTargetAtTime(this.enabled ? 0.16 : 0.0001, this.ctx.currentTime, 0.08);
-                }
+                if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.enabled ? 0.16 : 0.0001, this.ctx.currentTime, 0.08);
                 if (this.enabled) this.ensure();
                 return this.enabled;
             }
         }
-        const score = new CinemaScore();
-
-        /* =========================================================
-           3. CINEMA-GRADE THREE.JS VOLUMETRIC VFX ENGINE
-              Zero harsh wireframes! Uses procedural soft bokeh,
-              volumetric light beams, 3-point physically lit brushed
-              gold/sapphire metallic arcs & flowing 3D light streams
-              that FRAME and elevate each photorealistic IMAX scene.
-           ========================================================= */
-        const atmoCanvas = document.getElementById('atmosphere-canvas');
-        const holoHint = document.getElementById('holoHint');
-        let renderer, scene, camera, pMat, pGeo, pPos;
-        const P_COUNT = 380;
-        let dollyBoost = 0;
-        let holoEnabled = true;
-
-        const holoGroups = {};
-        const holoFade = {};
-        const holoAnimators = {};
-        let holoRig = null;
-
-        // Procedural soft Hollywood lens bokeh texture (eliminates harsh square pixels!)
-        function createBokehTexture() {
-            const c = document.createElement('canvas');
-            c.width = 128; c.height = 128;
-            const ctx = c.getContext('2d');
-            const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
-            g.addColorStop(0.0, 'rgba(255,255,255,1.0)');
-            g.addColorStop(0.22, 'rgba(255,250,240,0.85)');
-            g.addColorStop(0.55, 'rgba(255,230,190,0.22)');
-            g.addColorStop(1.0, 'rgba(0,0,0,0.0)');
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, 128, 128);
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Soft volumetric light-cone gradient texture
-        function createBeamTexture() {
-            const c = document.createElement('canvas');
-            c.width = 64; c.height = 256;
-            const ctx = c.getContext('2d');
-            const g = ctx.createLinearGradient(0, 0, 0, 256);
-            g.addColorStop(0.0, 'rgba(255,255,255,0.0)');
-            g.addColorStop(0.28, 'rgba(210,235,255,0.42)');
-            g.addColorStop(0.75, 'rgba(130,195,255,0.14)');
-            g.addColorStop(1.0, 'rgba(0,0,0,0.0)');
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, 64, 256);
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Soft phosphor angular radar sweep texture (for Act VII war room)
-        function createRadarTexture() {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 256;
-            const ctx = c.getContext('2d');
-            const cx = 128, cy = 128, r = 124;
-            for (let deg = 0; deg < 80; deg++) {
-                const a0 = (deg * Math.PI) / 180;
-                const a1 = ((deg + 1.5) * Math.PI) / 180;
-                const alpha = Math.pow(1 - deg / 80, 2.2) * 0.42;
-                ctx.beginPath();
-                ctx.moveTo(cx, cy);
-                ctx.arc(cx, cy, r, a0, a1);
-                ctx.closePath();
-                ctx.fillStyle = `rgba(245, 178, 72, ${alpha.toFixed(4)})`;
-                ctx.fill();
-            }
-            const mask = ctx.createRadialGradient(cx, cy, 12, cx, cy, r);
-            mask.addColorStop(0, 'rgba(0,0,0,0.85)');
-            mask.addColorStop(0.35, 'rgba(0,0,0,0)');
-            mask.addColorStop(0.92, 'rgba(0,0,0,0)');
-            mask.addColorStop(1, 'rgba(0,0,0,1)');
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.fillStyle = mask;
-            ctx.fillRect(0, 0, 256, 256);
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Subtle horizontal anamorphic cinema lens-flare texture
-        function createFlareTexture() {
-            const c = document.createElement('canvas');
-            c.width = 512; c.height = 64;
-            const ctx = c.getContext('2d');
-            const gx = ctx.createLinearGradient(0, 0, 512, 0);
-            gx.addColorStop(0.0, 'rgba(0,0,0,0)');
-            gx.addColorStop(0.32, 'rgba(245,208,138,0.12)');
-            gx.addColorStop(0.5, 'rgba(255,244,218,0.68)');
-            gx.addColorStop(0.68, 'rgba(245,208,138,0.12)');
-            gx.addColorStop(1.0, 'rgba(0,0,0,0)');
-            ctx.fillStyle = gx;
-            ctx.fillRect(0, 24, 512, 16);
-            const gy = ctx.createLinearGradient(0, 0, 0, 64);
-            gy.addColorStop(0, 'rgba(0,0,0,1)');
-            gy.addColorStop(0.5, 'rgba(0,0,0,0)');
-            gy.addColorStop(1, 'rgba(0,0,0,1)');
-            ctx.globalCompositeOperation = 'destination-out';
-            ctx.fillStyle = gy;
-            ctx.fillRect(0, 0, 512, 64);
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        let bokehTex, beamTex, radarTex, flareTex, fresnelTex, knitTex;
-        let walnutTex, birchTex, plaqueTex, meterTex, blueprintTex;
-        let vrExploded = false;
-        let vrExplodeCur = 0.0;
-        let vrLayerProg = [0, 0, 0, 0, 0, 0, 0];
-        let autoExplodeTimer = null;
-        let autoSpinY = 0;
-
-        // Procedural organic wood grain texture (Walnut plinth & Birch mannequin head)
-        function createWoodTexture(baseHex, grainHex, repeat = 2) {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 256;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = baseHex;
-            ctx.fillRect(0, 0, 256, 256);
-            for (let y = 0; y < 256; y += 2) {
-                const wave = Math.sin(y * 0.09) * 14 + Math.sin(y * 0.025) * 8;
-                ctx.strokeStyle = grainHex;
-                ctx.globalAlpha = 0.14 + (y % 6 === 0 ? 0.14 : 0.04);
-                ctx.lineWidth = 1.2 + (y % 5 === 0 ? 1.0 : 0);
-                ctx.beginPath();
-                ctx.moveTo(0, y);
-                ctx.bezierCurveTo(85, y + wave * 0.35, 170, y - wave * 0.35, 256, y);
-                ctx.stroke();
-            }
-            ctx.globalAlpha = 1;
-            const tex = new THREE.CanvasTexture(c);
-            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(repeat, repeat);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Engraved Brushed-Brass Museum Plaque ("THE SWORD OF DAMOCLES — 1968")
-        function createPlaqueTexture() {
-            const c = document.createElement('canvas');
-            c.width = 512; c.height = 128;
-            const ctx = c.getContext('2d');
-            const g = ctx.createLinearGradient(0, 0, 512, 128);
-            g.addColorStop(0, '#c89e52');
-            g.addColorStop(0.5, '#e8c474');
-            g.addColorStop(1, '#9e7532');
-            ctx.fillStyle = g;
-            ctx.fillRect(0, 0, 512, 128);
-            ctx.strokeStyle = '#5c3f14';
-            ctx.lineWidth = 4;
-            ctx.strokeRect(8, 8, 496, 112);
-            // Corner brass rivets
-            [[22, 22], [490, 22], [22, 106], [490, 106]].forEach(([rx, ry]) => {
-                ctx.beginPath();
-                ctx.arc(rx, ry, 5, 0, Math.PI * 2);
-                ctx.fillStyle = '#4a320f';
-                ctx.fill();
-            });
-            ctx.fillStyle = '#140c02';
-            ctx.textAlign = 'center';
-            ctx.font = 'bold 30px Georgia, serif';
-            ctx.fillText('THE SWORD OF DAMOCLES — 1968', 256, 54);
-            ctx.font = 'bold 17px Consolas, monospace';
-            ctx.fillText('FIRST HEAD-MOUNTED VR DISPLAY', 256, 84);
-            ctx.font = 'bold 15px Consolas, monospace';
-            ctx.fillText('IVAN SUTHERLAND & BOB SPROULL', 256, 108);
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Vintage Analog Dial Meter Face (for left switch box on 1968 plinth)
-        function createMeterTexture() {
-            const c = document.createElement('canvas');
-            c.width = 128; c.height = 128;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#e8e2d0';
-            ctx.fillRect(0, 0, 128, 128);
-            ctx.strokeStyle = '#222';
-            ctx.lineWidth = 4;
-            ctx.strokeRect(6, 6, 116, 116);
-            ctx.beginPath();
-            ctx.arc(64, 92, 46, Math.PI * 1.18, Math.PI * 1.82);
-            ctx.strokeStyle = '#222';
-            ctx.lineWidth = 3;
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.moveTo(64, 92);
-            ctx.lineTo(86, 48);
-            ctx.strokeStyle = '#b91c1c';
-            ctx.lineWidth = 3;
-            ctx.stroke();
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Vintage Parchment Patent Drawing Sheet on 1968 Plinth
-        function createBlueprintTexture() {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 320;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#e7dbc2';
-            ctx.fillRect(0, 0, 256, 320);
-            ctx.strokeStyle = '#5e4b32';
-            ctx.lineWidth = 2;
-            ctx.strokeRect(14, 14, 228, 292);
-            ctx.beginPath();
-            ctx.arc(128, 130, 56, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.strokeRect(64, 110, 128, 40);
-            ctx.beginPath();
-            ctx.moveTo(128, 74); ctx.lineTo(192, 34);
-            ctx.moveTo(50, 225); ctx.lineTo(206, 225);
-            ctx.moveTo(50, 245); ctx.lineTo(188, 245);
-            ctx.moveTo(50, 265); ctx.lineTo(170, 265);
-            ctx.stroke();
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Procedural Studio Softbox Environment Map for realistic Apple-commercial metal & glass reflections
-        function buildStudioEnvMap(webglRenderer) {
-            if (!THREE.PMREMGenerator) return null;
-            const pmrem = new THREE.PMREMGenerator(webglRenderer);
-            pmrem.compileEquirectangularShader();
-            const envScene = new THREE.Scene();
-            envScene.background = new THREE.Color('#04060b');
-
-            const panels = [
-                { pos: [0, 9, 4], rot: [Math.PI / 2.4, 0, 0], size: [14, 5], color: '#f4f8ff' },     // overhead white softbox
-                { pos: [-9, 3, 6], rot: [0, Math.PI / 3, 0], size: [6, 10], color: '#dbeafe' },     // front-left cool studio bounce
-                { pos: [9, 1, 5], rot: [0, -Math.PI / 2.6, 0], size: [6, 9], color: '#60a5fa' },    // right sapphire rim light
-                { pos: [2, -8, 4], rot: [-Math.PI / 2.2, 0, 0], size: [12, 5], color: '#f5d08a' },  // subtle warm gold floor bounce
-                { pos: [0, 4, -10], rot: [0, 0, 0], size: [12, 4], color: '#94a3b8' }               // rear silver rim
-            ];
-            panels.forEach((p) => {
-                const m = new THREE.Mesh(
-                    new THREE.PlaneGeometry(p.size[0], p.size[1]),
-                    new THREE.MeshBasicMaterial({ color: p.color, side: THREE.DoubleSide })
-                );
-                m.position.set(...p.pos);
-                m.rotation.set(...p.rot);
-                envScene.add(m);
-            });
-            const rt = pmrem.fromScene(envScene, 0.04);
-            pmrem.dispose();
-            return rt.texture;
-        }
-
-        // High-detail 512x512 Concentric Blue Fresnel Optical Lens Texture (matches world-03.png!)
-        function createFresnelTexture() {
-            const c = document.createElement('canvas');
-            c.width = 512; c.height = 512;
-            const ctx = c.getContext('2d');
-            const cx = 256, cy = 256;
-
-            // Deep glowing icy-blue optical gradient
-            const bg = ctx.createRadialGradient(cx, cy, 4, cx, cy, 248);
-            bg.addColorStop(0.0, '#ffffff');
-            bg.addColorStop(0.16, '#e0f2fe');
-            bg.addColorStop(0.38, '#7dd3fc');
-            bg.addColorStop(0.68, '#2563eb');
-            bg.addColorStop(0.92, '#0f172a');
-            bg.addColorStop(1.0, '#020617');
-            ctx.fillStyle = bg;
-            ctx.fillRect(0, 0, 512, 512);
-
-            // 32 sharp concentric Fresnel micro-grooves
-            for (let r = 18; r < 242; r += 7) {
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, Math.PI * 2);
-                ctx.strokeStyle = r % 14 === 0 ? 'rgba(255,255,255,0.42)' : 'rgba(15,23,42,0.48)';
-                ctx.lineWidth = r % 14 === 0 ? 1.8 : 2.2;
-                ctx.stroke();
-            }
-
-            // Diagonal optical specular reflection streaks
-            ctx.save();
-            ctx.translate(cx, cy);
-            for (let k = 0; k < 2; k++) {
-                ctx.rotate(k === 0 ? -0.55 : 1.1);
-                const sh = ctx.createLinearGradient(-240, 0, 240, 0);
-                sh.addColorStop(0, 'rgba(255,255,255,0)');
-                sh.addColorStop(0.5, 'rgba(224,242,254,0.34)');
-                sh.addColorStop(1, 'rgba(255,255,255,0)');
-                ctx.fillStyle = sh;
-                ctx.fillRect(-240, -26, 480, 52);
-            }
-            ctx.restore();
-
-            const tex = new THREE.CanvasTexture(c);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Procedural Charcoal Knit Textile Texture for Light Seal & Solo Knit Headstrap
-        function createKnitTexture() {
-            const c = document.createElement('canvas');
-            c.width = 256; c.height = 256;
-            const ctx = c.getContext('2d');
-            ctx.fillStyle = '#24272d';
-            ctx.fillRect(0, 0, 256, 256);
-            for (let y = 0; y < 256; y += 6) {
-                for (let x = 0; x < 256; x += 6) {
-                    const odd = ((x / 6) + (y / 6)) % 2 === 0;
-                    ctx.fillStyle = odd ? '#343942' : '#1b1e24';
-                    ctx.fillRect(x, y, 4, 4);
-                    ctx.fillStyle = odd ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.18)';
-                    ctx.fillRect(x + 1, y + 1, 2, 2);
-                }
-            }
-            const tex = new THREE.CanvasTexture(c);
-            tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-            tex.repeat.set(4, 4);
-            tex.needsUpdate = true;
-            return tex;
-        }
-
-        // Exact Ergonomic Apple-Vision-Pro Curved Visor Contour (with smooth anatomical nose bridge!)
-        function makeVisorContour(sx = 1, sy = 1, asPath = false) {
-            const shape = asPath ? new THREE.Path() : new THREE.Shape();
-            shape.moveTo(0, 0.84 * sy);
-            shape.bezierCurveTo(1.18 * sx, 0.86 * sy, 1.66 * sx, 0.46 * sy, 1.62 * sx, -0.08 * sy);
-            shape.bezierCurveTo(1.58 * sx, -0.66 * sy, 1.18 * sx, -0.92 * sy, 0.66 * sx, -0.84 * sy);
-            shape.bezierCurveTo(0.32 * sx, -0.78 * sy, 0.22 * sx, -0.36 * sy, 0, -0.36 * sy);
-            shape.bezierCurveTo(-0.22 * sx, -0.36 * sy, -0.32 * sx, -0.78 * sy, -0.66 * sx, -0.84 * sy);
-            shape.bezierCurveTo(-1.18 * sx, -0.92 * sy, -1.58 * sx, -0.66 * sy, -1.62 * sx, -0.08 * sy);
-            shape.bezierCurveTo(-1.66 * sx, 0.46 * sy, -1.18 * sx, 0.86 * sy, 0, 0.84 * sy);
-            return shape;
-        }
-
-        function makeHollowVisorShape(outerS = 1, innerS = 0.84) {
-            const outer = makeVisorContour(outerS, outerS, false);
-            outer.holes.push(makeVisorContour(innerS, innerS, true));
-            return outer;
-        }
-
-        // Curves flat extrusions into genuine ergonomic wrap-around 3D headset geometry
-        function bendVisorGeo(geo, k = 0.24) {
-            const pos = geo.attributes.position;
-            for (let i = 0; i < pos.count; i++) {
-                const x = pos.getX(i);
-                const y = pos.getY(i);
-                const z = pos.getZ(i);
-                pos.setZ(i, z - k * x * x - k * 0.12 * y * y);
-            }
-            pos.needsUpdate = true;
-            geo.computeVertexNormals();
-            return geo;
-        }
-
-        // Solid PBR material helper for photorealistic hardware that fades smoothly between acts
-        function makeSolidPBR(opts, baseOpacity = 1.0) {
-            const mat = new THREE.MeshPhysicalMaterial(Object.assign({
-                transparent: true,
-                opacity: 0,
-                depthWrite: true
-            }, opts));
-            mat.userData.baseOpacity = baseOpacity;
-            mat.userData.isSolidPBR = true;
-            return mat;
-        }
-
-        // Physically-lit brushed gold / titanium / sapphire cinema metal material
-        function makeMetalMat(colorHex, emissiveHex, baseOpacity) {
-            const mat = new THREE.MeshStandardMaterial({
-                color: new THREE.Color(colorHex),
-                emissive: new THREE.Color(emissiveHex),
-                emissiveIntensity: 0.48,
-                metalness: 0.92,
-                roughness: 0.22,
-                transparent: true,
-                opacity: 0,
-                depthWrite: false
-            });
-            mat.userData.baseOpacity = baseOpacity;
-            return mat;
-        }
-
-        // Soft glowing additive volumetric shader/texture material
-        function makeGlowMat(colorHex, baseOpacity, map = null) {
-            const mat = new THREE.MeshBasicMaterial({
-                color: new THREE.Color(colorHex),
-                map,
-                transparent: true,
-                opacity: 0,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false,
-                side: THREE.DoubleSide
-            });
-            mat.userData.baseOpacity = baseOpacity;
-            return mat;
-        }
-
-        // Creamy soft bokeh particle stream material
-        function makeBokehMat(colorHex, size, baseOpacity) {
-            const mat = new THREE.PointsMaterial({
-                color: new THREE.Color(colorHex),
-                map: bokehTex,
-                size,
-                transparent: true,
-                opacity: 0,
-                blending: THREE.AdditiveBlending,
-                depthWrite: false
-            });
-            mat.userData.baseOpacity = baseOpacity;
-            return mat;
-        }
-
-        // Helper: create a flowing 3D particle stream gliding along any smooth CatmullRom curve
-        function createCurveStream(points3D, count, colorHex, size, baseOpacity, jitter = 0.08, speed = 0.14) {
-            const curve = new THREE.CatmullRomCurve3(points3D, true);
-            const pos = new Float32Array(count * 3);
-            const offsets = [];
-            for (let i = 0; i < count; i++) {
-                offsets.push({
-                    u: i / count,
-                    ox: (Math.random() - 0.5) * jitter,
-                    oy: (Math.random() - 0.5) * jitter,
-                    oz: (Math.random() - 0.5) * jitter
-                });
-            }
-            const geo = new THREE.BufferGeometry();
-            geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-            const pts = new THREE.Points(geo, makeBokehMat(colorHex, size, baseOpacity));
-            const tmp = new THREE.Vector3();
-            function update(t) {
-                const arr = geo.attributes.position.array;
-                for (let i = 0; i < count; i++) {
-                    const o = offsets[i];
-                    const u = (o.u + t * speed) % 1;
-                    curve.getPointAt(u < 0 ? u + 1 : u, tmp);
-                    arr[i * 3] = tmp.x + o.ox;
-                    arr[i * 3 + 1] = tmp.y + o.oy;
-                    arr[i * 3 + 2] = tmp.z + o.oz;
-                }
-                geo.attributes.position.needsUpdate = true;
-            }
-            update(0);
-            return { pts, update };
-        }
-
-        function registerHolo(actIdx, group, animateFn, centerMode = false) {
-            group.visible = false;
-            group.userData.centerMode = centerMode;
-            group.userData.mats = [];
-            group.traverse((obj) => {
-                if (obj.material && typeof obj.material.userData?.baseOpacity === 'number') {
-                    group.userData.mats.push(obj.material);
-                }
-            });
-            holoRig.add(group);
-            holoGroups[actIdx] = group;
-            holoFade[actIdx] = 0;
-            holoAnimators[actIdx] = animateFn;
-        }
-
-        function buildInteractiveHolograms() {
-            holoRig = new THREE.Group();
-            scene.add(holoRig);
-
-            // --- ACT III (idx 2): 1968 "THE SWORD OF DAMOCLES" — REAL-TIME 3D MUSEUM ARTIFACT ---
-            // Faithfully sculpted from Ivan Sutherland's 1968 ceiling-mounted HMD: walnut plinth + brass plaque,
-            // wooden mannequin head, twin brushed-steel CRT tubes, binocular eyepieces, riveted leather straps,
-            // vintage switch/meter boxes + braided cables, and articulated overhead steel/brass counterweight rig!
-            {
-                const g = new THREE.Group();
-                const museum = new THREE.Group();
-                museum.position.set(0, -0.35, 0);
-                museum.scale.setScalar(1.06);
-                g.add(museum);
-
-                const walnutMat = makeSolidPBR({ color: '#6b4730', map: walnutTex, bumpMap: walnutTex, bumpScale: 0.025, metalness: 0.08, roughness: 0.56, clearcoat: 0.25 }, 1.0);
-                const birchMat = makeSolidPBR({ color: '#c49463', map: birchTex, bumpMap: birchTex, bumpScale: 0.036, metalness: 0.04, roughness: 0.68 }, 1.0);
-                const steelMat = makeSolidPBR({ color: '#bfc6ce', metalness: 0.90, roughness: 0.28, envMapIntensity: 1.8 }, 1.0);
-                const darkIronMat = makeSolidPBR({ color: '#272b30', metalness: 0.85, roughness: 0.38, envMapIntensity: 1.4 }, 1.0);
-                const brassMat = makeSolidPBR({ color: '#d6a856', emissive: '#593b0e', emissiveIntensity: 0.18, metalness: 0.94, roughness: 0.22, envMapIntensity: 2.0 }, 1.0);
-                const leatherMat = makeSolidPBR({ color: '#5c3621', metalness: 0.06, roughness: 0.72 }, 1.0);
-                const cableMat = makeSolidPBR({ color: '#4e3a2b', metalness: 0.22, roughness: 0.78 }, 1.0);
-                const crtLensMat = makeSolidPBR({ color: '#10242a', emissive: '#38bdf8', emissiveIntensity: 0.45, metalness: 0.2, roughness: 0.05, clearcoat: 1.0, envMapIntensity: 2.6 }, 1.0);
-                const plaqueMat = makeSolidPBR({ map: plaqueTex, metalness: 0.75, roughness: 0.28 }, 1.0);
-                const meterMat = makeSolidPBR({ map: meterTex, roughness: 0.35 }, 1.0);
-                const bpMat = makeSolidPBR({ map: blueprintTex, roughness: 0.85 }, 1.0);
-
-                // 1. Stepped Walnut Museum Plinth Base + Brass Engraved Plaque + Vintage Blueprint Sheet
-                const plinthLower = new THREE.Mesh(new THREE.BoxGeometry(3.15, 0.28, 2.75), walnutMat);
-                plinthLower.position.set(0, -1.62, 0.05);
-                const plinthUpper = new THREE.Mesh(new THREE.BoxGeometry(2.94, 0.18, 2.54), walnutMat);
-                plinthUpper.position.set(0, -1.40, 0.05);
-                const plaque = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.32, 0.03), plaqueMat);
-                plaque.position.set(0, -1.58, 1.43);
-                const bpSheet = new THREE.Mesh(new THREE.PlaneGeometry(0.76, 0.94), bpMat);
-                bpSheet.rotation.set(-Math.PI / 2, 0, -0.22);
-                bpSheet.position.set(0.68, -1.305, 0.72);
-                museum.add(plinthLower, plinthUpper, plaque, bpSheet);
-
-                // Subtle warm gallery spotlight halo on base plane
-                const floorGlow = new THREE.Mesh(
-                    new THREE.PlaneGeometry(5.6, 5.6),
-                    makeGlowMat('#E8B86D', 0.16, bokehTex)
-                );
-                floorGlow.rotation.x = -Math.PI / 2;
-                floorGlow.position.set(0, -1.78, 0);
-                museum.add(floorGlow);
-
-                // 2. Vintage Cast-Aluminum Electrical Meter & Toggle Switch Boxes
-                const leftBox = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.24, 0.44), steelMat);
-                leftBox.position.set(-0.98, -1.19, 0.62);
-                const meterFace = new THREE.Mesh(new THREE.PlaneGeometry(0.30, 0.26), meterMat);
-                meterFace.rotation.x = -Math.PI / 2;
-                meterFace.position.set(-0.98, -1.066, 0.62);
-                const rightBoxA = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.22, 0.36), steelMat);
-                rightBoxA.position.set(0.95, -1.20, 0.22);
-                const rightBoxB = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.28, 0.44), darkIronMat);
-                rightBoxB.position.set(1.06, -1.17, -0.26);
-                museum.add(leftBox, meterFace, rightBoxA, rightBoxB);
-                // Miniature toggle switches on right junction boxes
-                [[0.86, 0.22], [1.02, 0.22], [0.98, -0.26], [1.14, -0.26]].forEach(([sx, sz]) => {
-                    const sw = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.024, 0.11, 10), brassMat);
-                    sw.position.set(sx, -1.04, sz);
-                    sw.rotation.z = 0.22;
-                    museum.add(sw);
-                });
-
-                // 3. Sculpted Birch Wooden Mannequin Head + Neck
-                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 0.62, 32), birchMat);
-                neck.position.set(0, -1.02, -0.02);
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.68, 36, 36), birchMat);
-                head.scale.set(0.86, 1.14, 0.96);
-                head.position.set(0, -0.26, 0.02);
-                const jaw = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 24), birchMat);
-                jaw.scale.set(0.82, 0.95, 0.92);
-                jaw.position.set(0, -0.68, 0.14);
-                const nose = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.32, 16), birchMat);
-                nose.position.set(0, -0.34, 0.68);
-                nose.rotation.x = 0.32;
-                museum.add(neck, head, jaw, nose);
-
-                // 4. Riveted Brown Leather Headband, Crown Strap & Brushed-Steel Frame
-                const browBand = new THREE.Mesh(new THREE.TorusGeometry(0.66, 0.068, 16, 48), leatherMat);
-                browBand.rotation.x = Math.PI / 2;
-                browBand.scale.set(0.92, 1.04, 1.0);
-                browBand.position.set(0, -0.04, 0.02);
-                const steelBand = new THREE.Mesh(new THREE.TorusGeometry(0.71, 0.032, 14, 48), steelMat);
-                steelBand.rotation.x = Math.PI / 2;
-                steelBand.scale.set(0.92, 1.04, 1.0);
-                steelBand.position.set(0, -0.05, 0.02);
-                const crownArch = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.062, 16, 40, Math.PI), leatherMat);
-                crownArch.rotation.y = Math.PI / 2;
-                crownArch.position.set(0, -0.02, 0.02);
-                const sideArch = new THREE.Mesh(new THREE.TorusGeometry(0.69, 0.05, 16, 40, Math.PI), darkIronMat);
-                sideArch.position.set(0, -0.01, 0.02);
-                museum.add(browBand, steelBand, crownArch, sideArch);
-
-                // 5. Twin Brushed-Steel Cylindrical CRT Optical Barrels + Dual Binocular Eyepiece Lenses
-                const bridgeBar = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.13, 0.18), steelMat);
-                bridgeBar.position.set(0, -0.04, 0.68);
-                const bridgeMount = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.24), brassMat);
-                bridgeMount.position.set(0, 0.12, 0.64);
-                museum.add(bridgeBar, bridgeMount);
-
-                [-1, 1].forEach((side) => {
-                    // Horizontal brushed-steel CRT cylinder on each temple
-                    const crtBarrel = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.82, 32), steelMat);
-                    crtBarrel.rotation.z = Math.PI / 2;
-                    crtBarrel.position.set(side * 0.90, -0.24, 0.66);
-
-                    // Precision steel clamping rings & brass end cap screws
-                    const clampA = new THREE.Mesh(new THREE.TorusGeometry(0.245, 0.026, 12, 32), darkIronMat);
-                    clampA.rotation.y = Math.PI / 2;
-                    clampA.position.set(side * 0.66, -0.24, 0.66);
-                    const clampB = clampA.clone();
-                    clampB.position.x = side * 1.12;
-                    const endCap = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.08, 24), brassMat);
-                    endCap.rotation.z = Math.PI / 2;
-                    endCap.position.set(side * 1.32, -0.24, 0.66);
-
-                    // Dark anodized binocular prism housing + reflective glass eyepiece right in front of eyes
-                    const prism = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.30, 0.34), darkIronMat);
-                    prism.position.set(side * 0.34, -0.24, 0.68);
-                    const eyepieceRing = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.155, 0.18, 28), darkIronMat);
-                    eyepieceRing.rotation.x = Math.PI / 2;
-                    eyepieceRing.position.set(side * 0.28, -0.24, 0.80);
-                    const eyepieceGlass = new THREE.Mesh(new THREE.CircleGeometry(0.125, 28), crtLensMat);
-                    eyepieceGlass.position.set(side * 0.28, -0.24, 0.892);
-
-                    museum.add(crtBarrel, clampA, clampB, endCap, prism, eyepieceRing, eyepieceGlass);
-                });
-
-                // 6. Vintage Braided Power Cables connecting CRT barrels to plinth junction boxes
-                const cablePaths = [
-                    [new THREE.Vector3(-1.26, -0.24, 0.60), new THREE.Vector3(-1.38, -0.78, 0.32), new THREE.Vector3(-1.22, -1.18, 0.42), new THREE.Vector3(-0.98, -1.20, 0.56)],
-                    [new THREE.Vector3(1.26, -0.24, 0.60), new THREE.Vector3(1.36, -0.68, 0.18), new THREE.Vector3(1.26, -1.16, 0.05), new THREE.Vector3(1.06, -1.18, -0.18)],
-                    [new THREE.Vector3(-0.72, -0.05, 0.12), new THREE.Vector3(-0.92, -0.65, -0.35), new THREE.Vector3(-0.52, -1.24, -0.58), new THREE.Vector3(-0.84, -1.22, 0.42)],
-                    [new THREE.Vector3(0.72, -0.05, 0.12), new THREE.Vector3(0.88, -0.65, -0.28), new THREE.Vector3(0.95, -1.20, 0.16)]
-                ];
-                cablePaths.forEach((pts) => {
-                    const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.032, 10, false), cableMat);
-                    museum.add(tube);
-                });
-
-                // 7. ICONIC OVERHEAD CEILING-SUSPENSION LINKAGE ("THE SWORD OF DAMOCLES") + BRASS COUNTERWEIGHT
-                const rigGroup = new THREE.Group();
-                // Crown universal ball gimbal
-                const crownCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 24), brassMat);
-                crownCollar.position.set(0, 0.70, 0.02);
-                const crownJoint = new THREE.Mesh(new THREE.SphereGeometry(0.13, 20, 20), steelMat);
-                crownJoint.position.set(0, 0.84, 0.02);
-                // Front vertical link up from brow mount to elbow joint
-                const frontLink = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.88, 16), brassMat);
-                frontLink.position.set(-0.22, 0.58, 0.50);
-                frontLink.rotation.x = -0.28;
-                const elbowJoint = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.28, 20), steelMat);
-                elbowJoint.rotation.z = Math.PI / 2;
-                elbowJoint.position.set(-0.22, 1.00, 0.36);
-
-                // Dual parallel brushed-steel & brass telescoping boom rods angled diagonally up-right!
-                const boomGroup = new THREE.Group();
-                boomGroup.position.set(-0.22, 1.00, 0.36);
-                boomGroup.rotation.set(-0.26, -0.18, -0.78);
-                [-0.10, 0.10].forEach((oz) => {
-                    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 2.35, 16), steelMat);
-                    rod.position.set(0, 1.10, oz);
-                    const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.056, 0.56, 18), brassMat);
-                    sleeve.position.set(0, 1.25, oz);
-                    boomGroup.add(rod, sleeve);
-                });
-                // Heavy machined brushed-brass counterweight cylinder at far upper-right end!
-                const counterweight = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.44, 28), brassMat);
-                counterweight.position.set(0, 2.28, 0);
-                const cwCollar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.16, 20), steelMat);
-                cwCollar.position.set(0, 2.02, 0);
-                boomGroup.add(counterweight, cwCollar);
-
-                // Top ceiling-suspension yoke & flange plate
-                const ceilingYoke = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.42, 0.24), steelMat);
-                ceilingYoke.position.set(0.68, 2.18, -0.18);
-                const ceilingPlate = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.06, 0.52), steelMat);
-                ceilingPlate.position.set(0.68, 2.48, -0.18);
-                const ceilingBrassHub = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.14, 0.14, 24), brassMat);
-                ceilingBrassHub.position.set(0.68, 2.38, -0.18);
-
-                // Steel tension guide wire
-                const wirePts = [new THREE.Vector3(-0.22, 1.04, 0.36), new THREE.Vector3(0.28, 2.46, -0.14)];
-                const wire = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(wirePts), 8, 0.012, 8, false), steelMat);
-
-                rigGroup.add(crownCollar, crownJoint, frontLink, elbowJoint, boomGroup, ceilingYoke, ceilingPlate, ceilingBrassHub, wire);
-                museum.add(rigGroup);
-
-                // Subtle warm vintage dust motes around the museum piece
-                const museumDust = createCurveStream([
-                    new THREE.Vector3(-1.8, -0.6, 1.4),
-                    new THREE.Vector3(0.4, 1.5, 1.0),
-                    new THREE.Vector3(1.8, 0.4, -1.2),
-                    new THREE.Vector3(-0.6, -1.2, -1.2)
-                ], 55, '#E8B86D', 0.13, 0.45, 0.65, 0.035);
-                g.add(museumDust.pts);
-
-                registerHolo(2, g, (t) => {
-                    // Subtle alive micro-motion on the overhead ceiling suspension & warm dust
-                    museum.position.y = -0.35 + Math.sin(t * 0.9) * 0.04;
-                    museumDust.update(t);
-                });
-            }
-
-            // --- ACT IV (idx 3): FLAGSHIP 6-LAYER EXPLODED 3D VR HEADSET (Upgraded Scale + Micro-Details!) ---
-            // Enters assembled as 1 solid unit, then automatically performs a staggered mechanical explosion
-            // into all 6 precision layers, with continuous 360° idle turntable rotation!
-            {
-                const g = new THREE.Group();
-                const poseGroup = new THREE.Group();
-                // Dramatic 3/4 diagonal angle + larger flagship scale (safe clearance on full 360° orbit!)
-                poseGroup.rotation.set(0.28, -0.88, -0.12);
-                poseGroup.scale.setScalar(1.30);
-                g.add(poseGroup);
-
-                const titaniumMat = makeSolidPBR({ color: '#d8e0ea', metalness: 0.94, roughness: 0.19, clearcoat: 0.45, envMapIntensity: 2.2 }, 1.0);
-                const darkMetalMat = makeSolidPBR({ color: '#191d25', metalness: 0.88, roughness: 0.30, envMapIntensity: 1.65 }, 1.0);
-                const copperMat = makeSolidPBR({ color: '#c98242', metalness: 0.92, roughness: 0.24, envMapIntensity: 1.8 }, 1.0);
-                const siliconMat = makeSolidPBR({ color: '#0d2b26', metalness: 0.65, roughness: 0.22, clearcoat: 0.8, envMapIntensity: 1.9 }, 1.0);
-                const goldGyroMat = makeSolidPBR({ color: '#f6ce7c', emissive: '#946118', emissiveIntensity: 0.48, metalness: 0.96, roughness: 0.14, envMapIntensity: 2.3 }, 1.0);
-                const knitMat = makeSolidPBR({ color: '#343942', map: knitTex, bumpMap: knitTex, bumpScale: 0.042, metalness: 0.06, roughness: 0.86, envMapIntensity: 0.85 }, 1.0);
-                const visorGlassMat = makeSolidPBR({ color: '#05080f', metalness: 0.18, roughness: 0.035, clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 2.35, side: THREE.DoubleSide }, 0.74);
-                const crystalMat = makeSolidPBR({ color: '#c4e6ff', emissive: '#2563eb', emissiveIntensity: 0.45, metalness: 0.08, roughness: 0.03, clearcoat: 1.0, clearcoatRoughness: 0.02, envMapIntensity: 3.2 }, 0.68);
-                const fresnelMat = makeSolidPBR({ color: '#ffffff', map: fresnelTex, emissive: '#7dd3fc', emissiveMap: fresnelTex, emissiveIntensity: 2.3, metalness: 0.12, roughness: 0.10 }, 1.0);
-                const irLedMat = makeSolidPBR({ color: '#a78bfa', emissive: '#818cf8', emissiveIntensity: 2.2, roughness: 0.2 }, 1.0);
-
-                // LAYER 1 — High-Poly Curved Smoked Sapphire Front Visor Glass + Brushed Titanium Trim + 6 Cameras
-                const layerVisor = new THREE.Group();
-                const visorGlassGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeVisorContour(1.0, 1.0), {
-                    depth: 0.055, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.038, bevelSegments: 7, curveSegments: 52
-                }), 0.24);
-                layerVisor.add(new THREE.Mesh(visorGlassGeo, visorGlassMat));
-
-                const visorRimGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeHollowVisorShape(1.028, 0.942), {
-                    depth: 0.13, bevelEnabled: true, bevelThickness: 0.026, bevelSize: 0.024, bevelSegments: 6, curveSegments: 52
-                }), 0.24);
-                visorRimGeo.translate(0, 0, -0.055);
-                layerVisor.add(new THREE.Mesh(visorRimGeo, titaniumMat));
-
-                // Top cooling vents + Digital Crown dial (top-right) & Capture Button (top-left)
-                [-0.45, 0.45].forEach((vx) => {
-                    const vent = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.045, 0.05), darkMetalMat);
-                    vent.position.set(vx, 0.85, -0.24 * vx * vx + 0.02);
-                    vent.rotation.z = vx > 0 ? -0.08 : 0.08;
-                    layerVisor.add(vent);
-                });
-                const crownWheel = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.09, 28), titaniumMat);
-                crownWheel.position.set(1.08, 0.82, -0.24 * 1.08 * 1.08 - 0.02);
-                crownWheel.rotation.z = -0.34;
-                const crownCap = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.102, 24), darkMetalMat);
-                crownCap.position.copy(crownWheel.position);
-                crownCap.rotation.copy(crownWheel.rotation);
-                const captureBtn = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.055, 0.085), titaniumMat);
-                captureBtn.position.set(-1.04, 0.80, -0.24 * 1.04 * 1.04 - 0.02);
-                captureBtn.rotation.z = 0.34;
-                layerVisor.add(crownWheel, crownCap, captureBtn);
-
-                // 4 downward + 2 side spatial tracking cameras recessed behind glass
-                [[-0.95, -0.68], [-0.58, -0.72], [0.58, -0.72], [0.95, -0.68], [-1.36, -0.18], [1.36, -0.18]].forEach(([cx, cy]) => {
-                    const camRing = new THREE.Mesh(new THREE.TorusGeometry(0.078, 0.018, 12, 24), titaniumMat);
-                    const camLens = new THREE.Mesh(new THREE.CircleGeometry(0.066, 20), makeSolidPBR({ color: '#040710', metalness: 0.35, roughness: 0.04, clearcoat: 1.0 }, 1.0));
-                    const cz = -0.24 * cx * cx + 0.045;
-                    camRing.position.set(cx, cy, cz);
-                    camLens.position.set(cx, cy, cz + 0.012);
-                    layerVisor.add(camRing, camLens);
-                });
-
-                // LAYER 2 — Central Refractive Crystal Optics Sphere + 3-Axis Golden Gyroscope
-                const layerGyro = new THREE.Group();
-                const crystalOrb = new THREE.Mesh(new THREE.SphereGeometry(0.48, 48, 48), crystalMat);
-                const crystalCore = new THREE.Sprite(new THREE.SpriteMaterial({
-                    map: bokehTex, color: '#bae6fd', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
-                }));
-                crystalCore.material.userData.baseOpacity = 0.84;
-                crystalCore.scale.set(1.2, 1.2, 1);
-
-                const gyroR1 = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.019, 18, 84), goldGyroMat);
-                const gyroR2 = new THREE.Mesh(new THREE.TorusGeometry(0.80, 0.017, 18, 84), goldGyroMat);
-                gyroR2.rotation.x = Math.PI / 2.2;
-                const gyroR3 = new THREE.Mesh(new THREE.TorusGeometry(0.92, 0.015, 18, 84), goldGyroMat);
-                gyroR3.rotation.y = Math.PI / 2.4;
-                layerGyro.add(crystalOrb, crystalCore, gyroR1, gyroR2, gyroR3);
-
-                // LAYER 3 — Precision CNC Brushed-Titanium Structural Chassis Frame + Micro-Fasteners
-                const layerFrame = new THREE.Group();
-                const frameGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeHollowVisorShape(1.015, 0.825), {
-                    depth: 0.145, bevelEnabled: true, bevelThickness: 0.022, bevelSize: 0.02, bevelSegments: 4, curveSegments: 48
-                }), 0.24);
-                layerFrame.add(new THREE.Mesh(frameGeo, titaniumMat));
-
-                // Side aluminum hinge lugs, copper flex-PCB blocks & 8 machined titanium micro-screws
-                [-1.58, 1.58].forEach((sx) => {
-                    const lug = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.44, 0.30), titaniumMat);
-                    lug.position.set(sx, -0.05, -0.24 * sx * sx + 0.04);
-                    layerFrame.add(lug);
-                });
-                [-0.86, 0.86].forEach((cx) => {
-                    const chip = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.15, 0.17), copperMat);
-                    chip.position.set(cx, -0.74, -0.24 * cx * cx + 0.07);
-                    layerFrame.add(chip);
-                });
-                [[-1.25, 0.48], [1.25, 0.48], [-1.32, -0.45], [1.32, -0.45], [-0.45, 0.78], [0.45, 0.78], [-0.36, -0.62], [0.36, -0.62]].forEach(([bx, by]) => {
-                    const screw = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.05, 12), goldGyroMat);
-                    screw.rotation.x = Math.PI / 2;
-                    screw.position.set(bx, by, -0.24 * bx * bx + 0.15);
-                    layerFrame.add(screw);
-                });
-
-                // LAYER 4 — Dark Anodized Internal Optical Sensor Bracket + R1/M2 Spatial Silicon Chips
-                const layerPcb = new THREE.Group();
-                const pcbGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeHollowVisorShape(0.965, 0.835), {
-                    depth: 0.085, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.014, bevelSegments: 3, curveSegments: 44
-                }), 0.23);
-                layerPcb.add(new THREE.Mesh(pcbGeo, darkMetalMat));
-                // Bridge silicon processor chip + golden heatsink micro-fins
-                const r1Chip = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.18, 0.09), siliconMat);
-                r1Chip.position.set(0, 0.74, 0.05);
-                const r1Gold = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.04, 0.095), goldGyroMat);
-                r1Gold.position.set(0, 0.74, 0.05);
-                layerPcb.add(r1Chip, r1Gold);
-                [-1.32, 1.32].forEach((px) => {
-                    const mod = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.30, 0.15), copperMat);
-                    mod.position.set(px, -0.20, -0.23 * px * px + 0.05);
-                    layerPcb.add(mod);
-                });
-
-                // LAYER 5 — Main Optical Housing + Dual Fresnel Lenses + IR Eye-Tracking LEDs + Side Audio Pods + Beams
-                const layerOptics = new THREE.Group();
-                const housingRimGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeHollowVisorShape(1.032, 0.865), {
-                    depth: 0.23, bevelEnabled: true, bevelThickness: 0.028, bevelSize: 0.024, bevelSegments: 5, curveSegments: 48
-                }), 0.23);
-                layerOptics.add(new THREE.Mesh(housingRimGeo, titaniumMat));
-
-                const shroudGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeHollowVisorShape(1.022, 0.858), {
-                    depth: 0.74, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.022, bevelSegments: 4, curveSegments: 44
-                }), 0.22);
-                shroudGeo.translate(0, 0, -0.74);
-                layerOptics.add(new THREE.Mesh(shroudGeo, knitMat));
-
-                const backPlateGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeVisorContour(0.90, 0.90), {
-                    depth: 0.08, bevelEnabled: false, curveSegments: 36
-                }), 0.22);
-                backPlateGeo.translate(0, 0, -0.18);
-                layerOptics.add(new THREE.Mesh(backPlateGeo, darkMetalMat));
-
-                // Sculpted side spatial audio pods / temple arms with speaker vents
-                [-1, 1].forEach((side) => {
-                    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.30, 1.05), titaniumMat);
-                    arm.position.set(side * 1.66, -0.02, -0.86);
-                    const speakerPod = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 20), darkMetalMat);
-                    speakerPod.rotation.z = Math.PI / 2;
-                    speakerPod.position.set(side * 1.72, -0.02, -1.02);
-                    const pwrRing = new THREE.Mesh(new THREE.TorusGeometry(0.065, 0.015, 10, 20), goldGyroMat);
-                    pwrRing.rotation.y = Math.PI / 2;
-                    pwrRing.position.set(side * 1.73, -0.02, -1.26);
-                    layerOptics.add(arm, speakerPod, pwrRing);
-                });
-
-                // Dual Glowing Concentric Sapphire Fresnel Lenses + 12 IR Eye-Tracking Micro-LEDs + Volumetric Beams
-                const beamMeshes = [];
-                [-0.64, 0.64].forEach((lx) => {
-                    const lz = -0.22 * lx * lx - 0.04;
-                    const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.54, 0.25, 48, 1, true), darkMetalMat);
-                    barrel.rotation.x = Math.PI / 2;
-                    barrel.position.set(lx, -0.02, lz);
-
-                    const trim = new THREE.Mesh(new THREE.TorusGeometry(0.505, 0.028, 16, 56), titaniumMat);
-                    trim.position.set(lx, -0.02, lz + 0.115);
-
-                    const lens = new THREE.Mesh(new THREE.CircleGeometry(0.49, 56), fresnelMat);
-                    lens.position.set(lx, -0.02, lz + 0.105);
-
-                    // 12 precision IR eye-tracking micro-LEDs ringing each Fresnel lens!
-                    for (let k = 0; k < 12; k++) {
-                        const a = (k / 12) * Math.PI * 2;
-                        const led = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), irLedMat);
-                        led.position.set(lx + Math.cos(a) * 0.535, -0.02 + Math.sin(a) * 0.535, lz + 0.12);
-                        layerOptics.add(led);
-                    }
-
-                    const glowSprite = new THREE.Sprite(new THREE.SpriteMaterial({
-                        map: bokehTex, color: '#7dd3fc', transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false
-                    }));
-                    glowSprite.material.userData.baseOpacity = 0.72;
-                    glowSprite.scale.set(1.5, 1.5, 1);
-                    glowSprite.position.set(lx, -0.02, lz + 0.18);
-
-                    const bGeo = new THREE.CylinderGeometry(0.18, 0.48, 3.35, 32, 1, true);
-                    const bMat = makeGlowMat('#7dd3fc', 0.70, beamTex);
-                    const beam = new THREE.Mesh(bGeo, bMat);
-                    beam.position.set(lx * 0.52, 0, lz + 1.72);
-                    beam.rotation.set(Math.PI / 2, 0, lx > 0 ? 0.18 : -0.18);
-
-                    const bCoreGeo = new THREE.CylinderGeometry(0.08, 0.24, 3.25, 24, 1, true);
-                    const bCore = new THREE.Mesh(bCoreGeo, makeGlowMat('#e0f2fe', 0.54, beamTex));
-                    bCore.position.copy(beam.position);
-                    bCore.rotation.copy(beam.rotation);
-                    beamMeshes.push(beam, bCore);
-
-                    layerOptics.add(barrel, trim, lens, glowSprite, beam, bCore);
-                });
-
-                // LAYER 6A & 6B — Soft Charcoal Knit Light Seal Cushion + Rear Solo Knit Acoustic Headstrap
-                const layerSeal = new THREE.Group();
-                const sealGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeHollowVisorShape(1.04, 0.78), {
-                    depth: 0.25, bevelEnabled: true, bevelThickness: 0.085, bevelSize: 0.062, bevelSegments: 6, curveSegments: 44
-                }), 0.20);
-                layerSeal.add(new THREE.Mesh(sealGeo, knitMat));
-
-                const layerStrap = new THREE.Group();
-                const strapGeo = bendVisorGeo(new THREE.ExtrudeGeometry(makeHollowVisorShape(1.06, 0.82), {
-                    depth: 0.29, bevelEnabled: true, bevelThickness: 0.095, bevelSize: 0.068, bevelSegments: 6, curveSegments: 44
-                }), 0.18);
-                layerStrap.add(new THREE.Mesh(strapGeo, knitMat));
-
-                poseGroup.add(layerVisor, layerGyro, layerFrame, layerPcb, layerOptics, layerSeal, layerStrap);
-
-                const opticDust = createCurveStream([
-                    new THREE.Vector3(-2.6, 0.9, 1.5),
-                    new THREE.Vector3(0.4, 1.7, -0.4),
-                    new THREE.Vector3(2.6, -0.6, -1.7),
-                    new THREE.Vector3(-0.6, -1.5, 0.8)
-                ], 72, '#93C5FD', 0.14, 0.50, 0.58, 0.045);
-                g.add(opticDust.pts);
-
-                // Staggered mechanical explosion timings (front glass & gyro bloom out first, strap glides back!)
-                const layersSpec = [
-                    { obj: layerVisor,  ex:  3.05, as:  0.56, rate: 0.085 },
-                    { obj: layerGyro,   ex:  1.92, as: -0.08, rate: 0.072 },
-                    { obj: layerFrame,  ex:  0.84, as:  0.14, rate: 0.065 },
-                    { obj: layerPcb,    ex: -0.18, as: -0.02, rate: 0.060 },
-                    { obj: layerOptics, ex: -1.32, as: -0.24, rate: 0.056 },
-                    { obj: layerSeal,   ex: -2.52, as: -0.68, rate: 0.050 },
-                    { obj: layerStrap,  ex: -3.42, as: -1.12, rate: 0.046 }
-                ];
-
-                registerHolo(3, g, (t) => {
-                    const targetEx = vrExploded ? 1.0 : 0.0;
-                    vrExplodeCur += (targetEx - vrExplodeCur) * 0.068;
-                    layersSpec.forEach((sp, i) => {
-                        const r = vrExploded ? sp.rate : 0.095;
-                        vrLayerProg[i] += (targetEx - vrLayerProg[i]) * r;
-                        sp.obj.position.z = sp.as + (sp.ex - sp.as) * vrLayerProg[i];
-                    });
-                    const gyroP = vrLayerProg[1];
-                    layerGyro.scale.setScalar(0.28 + 0.72 * gyroP);
-                    layerGyro.visible = gyroP > 0.12;
-                    beamMeshes.forEach((bm) => {
-                        bm.scale.set(1, Math.max(0.05, vrExplodeCur), 1);
-                        bm.visible = vrExplodeCur > 0.12;
-                    });
-                    poseGroup.position.y = Math.sin(t * 1.15) * 0.06;
-                    gyroR1.rotation.z = t * 0.56;
-                    gyroR2.rotation.y = t * 0.72;
-                    gyroR3.rotation.x = -t * 0.46;
-                    opticDust.update(t);
-                });
-            }
-
-            // --- ACT V (idx 4): Silky Gold-to-Cyan Bokeh Stream Weaving Around the 3 Sculptural Orbs ---
-            {
-                const g = new THREE.Group();
-                const goldStream = createCurveStream([
-                    new THREE.Vector3(-2.35, 1.35, 0.5),
-                    new THREE.Vector3(0.1, 0.95, 1.15),
-                    new THREE.Vector3(2.45, -1.2, 0.45),
-                    new THREE.Vector3(0.15, -1.35, -0.85),
-                    new THREE.Vector3(-2.1, -0.2, -0.65)
-                ], 140, '#F5D08A', 0.18, 0.68, 0.24, 0.085);
-
-                const cyanStream = createCurveStream([
-                    new THREE.Vector3(2.35, 1.1, -0.4),
-                    new THREE.Vector3(-0.15, -0.8, 1.1),
-                    new THREE.Vector3(-2.4, 0.95, 0.35),
-                    new THREE.Vector3(0.2, 1.55, -0.75)
-                ], 110, '#7DD3FC', 0.15, 0.55, 0.22, -0.07);
-
-                const framingArc = new THREE.Mesh(
-                    new THREE.TorusGeometry(2.88, 0.018, 20, 96, Math.PI * 0.72),
-                    makeMetalMat('#E8B86D', '#A6722D', 0.56)
-                );
-                framingArc.rotation.set(0.55, -0.35, 0.2);
-
-                g.add(goldStream.pts, cyanStream.pts, framingArc);
-
-                registerHolo(4, g, (t) => {
-                    goldStream.update(t);
-                    cyanStream.update(t);
-                    framingArc.rotation.z = 0.2 + t * 0.14;
-                });
-            }
-
-            // --- ACT VI (idx 5): Wide Bioluminescent Aura Halos & Brushed-Gold Orbital Trajectory ---
-            // Leaves the glowing anatomical heart 100% crisp in the center!
-            {
-                const g = new THREE.Group();
-                const auraRings = [];
-                for (let i = 0; i < 3; i++) {
-                    const ring = new THREE.Mesh(
-                        new THREE.TorusGeometry(2.15 + i * 0.32, 0.011, 16, 96),
-                        makeGlowMat('#5EEAD4', 0.30 - i * 0.06)
-                    );
-                    ring.rotation.x = Math.PI / 2.08;
-                    g.add(ring);
-                    auraRings.push(ring);
-                }
-
-                // Brushed-gold aerospace orbital trajectory framing outer sanctuary + glowing starlight shuttle
-                const orbitPivot = new THREE.Group();
-                orbitPivot.rotation.set(0.58, 0.18, -0.32);
-                const orbitArc = new THREE.Mesh(
-                    new THREE.TorusGeometry(2.92, 0.016, 20, 110, Math.PI * 1.45),
-                    makeMetalMat('#E8B86D', '#B67F34', 0.62)
-                );
-                const shuttleGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-                    map: bokehTex,
-                    color: new THREE.Color('#FEF08A'),
-                    transparent: true,
-                    opacity: 0,
-                    blending: THREE.AdditiveBlending,
-                    depthWrite: false
-                }));
-                shuttleGlow.material.userData.baseOpacity = 0.95;
-                shuttleGlow.scale.set(0.65, 0.65, 1);
-                orbitPivot.add(orbitArc, shuttleGlow);
-
-                const embers = createCurveStream([
-                    new THREE.Vector3(-2.1, -1.6, 0.4),
-                    new THREE.Vector3(-1.4, 0.2, 0.9),
-                    new THREE.Vector3(1.6, 1.5, 0.3),
-                    new THREE.Vector3(2.2, -0.8, -0.4)
-                ], 85, '#5EEAD4', 0.16, 0.56, 0.55, 0.055);
-
-                g.add(orbitPivot, embers.pts);
-
-                registerHolo(5, g, (t) => {
-                    auraRings.forEach((ring, i) => {
-                        ring.position.y = Math.sin(t * 0.95 + i * 1.1) * 1.35;
-                        const s = 0.94 + Math.cos(t * 0.95 + i * 1.1) * 0.08;
-                        ring.scale.setScalar(s);
-                    });
-                    const ang = t * 0.85;
-                    shuttleGlow.position.set(Math.cos(ang) * 2.92, Math.sin(ang) * 2.92, 0);
-                    orbitArc.rotation.z = t * 0.08;
-                    embers.update(t);
-                });
-            }
-
-            // --- ACT VII (idx 6): Low-Profile Tactical Horizon Radar Sweep & Sapphire Rim ---
-            // Sits elegantly as a tilted tactical horizon ring—zero cage blocking the war room dome!
-            {
-                const g = new THREE.Group();
-                const tableGroup = new THREE.Group();
-                tableGroup.position.set(0, -1.05, 0.2);
-                tableGroup.rotation.x = Math.PI / 2.25;
-
-                const sweepDisc = new THREE.Mesh(
-                    new THREE.PlaneGeometry(5.3, 5.3),
-                    makeGlowMat('#F59E0B', 0.55, radarTex)
-                );
-                const outerRim = new THREE.Mesh(
-                    new THREE.TorusGeometry(2.68, 0.022, 20, 110),
-                    makeMetalMat('#D99B4E', '#8F5B1B', 0.68)
-                );
-                const innerRim = new THREE.Mesh(
-                    new THREE.TorusGeometry(1.92, 0.009, 16, 96),
-                    makeGlowMat('#60A5FA', 0.28)
-                );
-                tableGroup.add(sweepDisc, outerRim, innerRim);
-
-                const dataMotes = createCurveStream([
-                    new THREE.Vector3(-2.3, -0.9, 0.6),
-                    new THREE.Vector3(0.0, -0.7, 1.8),
-                    new THREE.Vector3(2.3, -0.9, 0.5),
-                    new THREE.Vector3(0.0, -1.1, -1.6)
-                ], 90, '#93C5FD', 0.14, 0.58, 0.45, 0.065);
-
-                g.add(tableGroup, dataMotes.pts);
-
-                registerHolo(6, g, (t) => {
-                    sweepDisc.rotation.z = -t * 1.15;
-                    outerRim.rotation.z = t * 0.08;
-                    dataMotes.update(t);
-                });
-            }
-
-            // --- ACT VIII (idx 7): THE SOVEREIGN TRINITY — Physically-Lit Outer Gold & Sapphire Arcs + Orbital Neural Sparks ---
-            // Frames the photorealistic golden brain & glass dome cleanly—100% open center!
-            {
-                const g = new THREE.Group();
-
-                // Physically-lit brushed gold equatorial outer accent arc matching the photo's gold ring!
-                const goldArcA = new THREE.Mesh(
-                    new THREE.TorusGeometry(2.96, 0.026, 24, 110, Math.PI * 0.72),
-                    makeMetalMat('#F2C97D', '#B8832E', 0.78)
-                );
-                goldArcA.rotation.set(Math.PI / 2.45, 0.22, 0.3);
-
-                const goldArcB = new THREE.Mesh(
-                    new THREE.TorusGeometry(2.96, 0.020, 24, 110, Math.PI * 0.58),
-                    makeMetalMat('#E8B86D', '#A16F24', 0.64)
-                );
-                goldArcB.rotation.set(Math.PI / 2.45, 0.22, Math.PI + 0.35);
-
-                // Subtle outer sapphire shield halo framing the glass dome perimeter
-                const sapphireRim = new THREE.Mesh(
-                    new THREE.TorusGeometry(3.22, 0.012, 20, 120, Math.PI * 1.35),
-                    makeMetalMat('#7DD3FC', '#1D4ED8', 0.52)
-                );
-                sapphireRim.rotation.set(-0.35, 0.25, 0.4);
-
-                // Silky golden neural light sparks streaming AROUND the brain (wide radius so center stays crystal-clear!)
-                const neuralGold = createCurveStream([
-                    new THREE.Vector3(-2.65, 0.45, 0.85),
-                    new THREE.Vector3(0.0, 1.35, 1.85),
-                    new THREE.Vector3(2.65, -0.35, 0.75),
-                    new THREE.Vector3(0.0, -1.25, -1.65)
-                ], 165, '#FDE68A', 0.24, 0.86, 0.36, 0.09);
-
-                const shieldBlue = createCurveStream([
-                    new THREE.Vector3(2.85, 1.15, -0.55),
-                    new THREE.Vector3(0.2, 2.65, 0.65),
-                    new THREE.Vector3(-2.85, -0.95, 0.75),
-                    new THREE.Vector3(-0.2, -2.55, -0.85)
-                ], 130, '#93C5FD', 0.20, 0.68, 0.32, -0.065);
-
-                g.add(goldArcA, goldArcB, sapphireRim, neuralGold.pts, shieldBlue.pts);
-
-                registerHolo(7, g, (t) => {
-                    goldArcA.rotation.z = 0.3 + t * 0.18;
-                    goldArcB.rotation.z = Math.PI + 0.35 + t * 0.18;
-                    sapphireRim.rotation.z = 0.4 - t * 0.11;
-                    neuralGold.update(t);
-                    shieldBlue.update(t);
-                });
-            }
-
-            // --- ACT X (idx 9): HORIZON 2035 — Golden-Hour Aerial Skybridge Light Streams ---
-            {
-                const g = new THREE.Group();
-                const streamA = createCurveStream([
-                    new THREE.Vector3(-2.7, -0.85, 0.3),
-                    new THREE.Vector3(-0.6, 1.15, 0.9),
-                    new THREE.Vector3(1.8, 0.45, 0.4),
-                    new THREE.Vector3(2.8, -1.1, -0.5),
-                    new THREE.Vector3(0.1, -1.45, -0.9)
-                ], 130, '#F5D08A', 0.17, 0.68, 0.25, 0.08);
-
-                const streamB = createCurveStream([
-                    new THREE.Vector3(2.6, 1.25, -0.2),
-                    new THREE.Vector3(0.4, 1.85, 0.7),
-                    new THREE.Vector3(-2.2, 0.55, 0.45),
-                    new THREE.Vector3(-0.3, -0.75, -0.8)
-                ], 95, '#BAE6FD', 0.14, 0.52, 0.24, -0.065);
-
-                const skyArc = new THREE.Mesh(
-                    new THREE.TorusGeometry(2.85, 0.015, 20, 110, Math.PI * 0.75),
-                    makeMetalMat('#F2C97D', '#A36F24', 0.54)
-                );
-                skyArc.rotation.set(0.45, 0.2, 0.65);
-
-                g.add(streamA.pts, streamB.pts, skyArc);
-
-                registerHolo(9, g, (t) => {
-                    streamA.update(t);
-                    streamB.update(t);
-                    skyArc.rotation.z = 0.65 + Math.sin(t * 0.3) * 0.18;
-                });
-            }
-
-            // --- ACT XI (idx 10): TOTAL ECLIPSE — Molten-Gold Accretion Halo & Anamorphic Lens Flare ---
-            {
-                const g = new THREE.Group();
-                const coronaRing = new THREE.Mesh(
-                    new THREE.TorusGeometry(2.78, 0.016, 20, 128),
-                    makeMetalMat('#F5D08A', '#C88D32', 0.55)
-                );
-                const flarePlane = new THREE.Mesh(
-                    new THREE.PlaneGeometry(8.8, 0.85),
-                    makeGlowMat('#F5D08A', 0.42, flareTex)
-                );
-                flarePlane.position.z = 0.2;
-
-                const coronaEmbers = createCurveStream([
-                    new THREE.Vector3(2.95, 0, 0.25),
-                    new THREE.Vector3(0, 2.95, -0.2),
-                    new THREE.Vector3(-2.95, 0, 0.25),
-                    new THREE.Vector3(0, -2.95, -0.2)
-                ], 160, '#FDE68A', 0.16, 0.62, 0.48, 0.045);
-
-                g.add(coronaRing, flarePlane, coronaEmbers.pts);
-
-                registerHolo(10, g, (t) => {
-                    coronaRing.rotation.z = t * 0.1;
-                    coronaRing.rotation.y = Math.sin(t * 0.28) * 0.12;
-                    flarePlane.scale.x = 1 + Math.sin(t * 1.4) * 0.08;
-                    coronaEmbers.update(t);
-                }, true);
-            }
-        }
-
-        if (window.THREE && atmoCanvas) {
-            try {
-                renderer = new THREE.WebGLRenderer({ canvas: atmoCanvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
-                renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-                renderer.setSize(window.innerWidth, window.innerHeight);
-                renderer.toneMapping = THREE.ACESFilmicToneMapping;
-                renderer.toneMappingExposure = 1.2;
-
-                scene = new THREE.Scene();
-                const studioEnv = buildStudioEnvMap(renderer);
-                if (studioEnv) scene.environment = studioEnv;
-                camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 100);
-                camera.position.z = 12;
-
-                // 3-Point Hollywood Cinema Lighting for realistic brushed-gold & titanium reflections
-                scene.add(new THREE.AmbientLight('#FFF3DC', 0.65));
-                const keyLight = new THREE.DirectionalLight('#F4F8FF', 2.8);
-                keyLight.position.set(5, 8, 10);
-                scene.add(keyLight);
-                const rimLight = new THREE.PointLight('#60A5FA', 2.8, 40);
-                rimLight.position.set(-7, 2, 8);
-                scene.add(rimLight);
-                const warmFill = new THREE.PointLight('#F5C068', 1.8, 35);
-                warmFill.position.set(6, -5, 6);
-                scene.add(warmFill);
-
-                bokehTex = createBokehTexture();
-                beamTex = createBeamTexture();
-                radarTex = createRadarTexture();
-                flareTex = createFlareTexture();
-                fresnelTex = createFresnelTexture();
-                knitTex = createKnitTexture();
-                walnutTex = createWoodTexture('#5a3924', '#2a160b', 2);
-                birchTex = createWoodTexture('#c2915e', '#7a4f28', 3);
-                plaqueTex = createPlaqueTexture();
-                meterTex = createMeterTexture();
-                blueprintTex = createBlueprintTexture();
-
-                // Soft Cinema Bokeh Dust Motes across the full frame
-                pPos = new Float32Array(P_COUNT * 3);
-                for (let i = 0; i < P_COUNT; i++) {
-                    pPos[i * 3] = (Math.random() - 0.5) * 28;
-                    pPos[i * 3 + 1] = (Math.random() - 0.5) * 16;
-                    pPos[i * 3 + 2] = (Math.random() - 0.5) * 26;
-                }
-                pGeo = new THREE.BufferGeometry();
-                pGeo.setAttribute('position', new THREE.BufferAttribute(pPos, 3));
-                pMat = new THREE.PointsMaterial({
-                    color: new THREE.Color(ACTS[0].particleColor),
-                    map: bokehTex,
-                    size: 0.13,
-                    transparent: true,
-                    opacity: 0.42,
-                    blending: THREE.AdditiveBlending,
-                    depthWrite: false
-                });
-                scene.add(new THREE.Points(pGeo, pMat));
-
-                buildInteractiveHolograms();
-            } catch (e) { renderer = null; }
-        }
-
-        /* =========================================================
-           4. BUILD ALL 11 WORLD LAYERS & SLIDE PANELS IN DOM
-           ========================================================= */
-        const worldParallax = document.getElementById('worldParallax');
-        const slidesContainer = document.getElementById('slidesContainer');
-        const filmScrubber = document.getElementById('filmScrubber');
-        const cinemaScrim = document.getElementById('cinemaScrim');
-        const stereoOverlay = document.getElementById('stereoOverlay');
-        const topActTag = document.getElementById('topActTag');
-        const actCounter = document.getElementById('actCounter');
-        const timerDisplay = document.getElementById('timerDisplay');
-        const tpDock = document.getElementById('teleprompterDock');
-        const tpTitle = document.getElementById('tpTitle');
-        const tpBeats = document.getElementById('tpBeats');
-        const tpNext = document.getElementById('tpNext');
-        const tpClock = document.getElementById('tpClock');
-
-        const worldEls = [];
-        const panelEls = [];
-        const scrubBtns = [];
+        const score = new VRScore();
 
         const savedName = localStorage.getItem('vr_cinema_name') || 'Taha Ahmed Taha';
         const savedUni = localStorage.getItem('vr_cinema_uni') || 'Nahda University in Beni Suef';
 
-        ACTS.forEach((act, idx) => {
-            // World backdrop layer
-            const wl = document.createElement('div');
-            wl.className = 'world-layer' + (idx === 0 ? ' is-active' : '');
-            wl.innerHTML = `<img src="${act.img}" alt="${act.short}">`;
-            worldParallax.appendChild(wl);
-            worldEls.push(wl);
+        const ambientEls = [];
+        const panelEls = [];
+        const scrubBtns = [];
 
-            // Slide panel
+        STATIONS.forEach((st, idx) => {
+            // Subtle atmospheric tinted backdrop layer
+            const amb = document.createElement('div');
+            amb.className = 'ambient-layer' + (idx === 0 ? ' is-active' : '');
+            amb.innerHTML = `<img src="${st.img}" alt="">`;
+            ambientWorlds.appendChild(amb);
+            ambientEls.push(amb);
+
             const panel = document.createElement('section');
-            panel.className = 'slide-panel' + (idx === 0 ? ' is-active' : '');
+            panel.className = 'station-panel' + (idx === 0 ? ' is-active' : '');
             panel.dataset.index = String(idx);
 
-            if (act.isClash) {
+            if (st.layout === 'clash') {
                 panel.innerHTML = `
-                    <div style="text-align:center;margin-bottom:clamp(0.75rem,1.8vh,1.35rem);">
-                        <div class="kicker" style="justify-content:center;"><span class="kicker-bar"></span>${act.kicker}<span class="kicker-bar"></span></div>
-                        <h2 class="cinema-title" style="font-size:clamp(1.65rem,3.2vw,2.75rem);margin-top:0.35rem;">${act.title}</h2>
+                    <div style="text-align:center;margin-bottom:clamp(0.7rem,1.6vh,1.2rem);">
+                        <div class="kicker" style="justify-content:center;"><span class="kicker-bar"></span>${st.kicker}<span class="kicker-bar"></span></div>
+                        <h2 class="cinema-title" style="font-size:clamp(1.6rem,3vw,2.6rem);margin-top:0.3rem;">${st.title}</h2>
                     </div>
                     <div class="clash-grid">
                         <div class="clash-card pros">
                             <div class="clash-h">ADVANTAGES</div>
-                            ${act.pros.map((p) => `<div class="clash-item"><strong>${p.t}</strong><span>${p.d}</span></div>`).join('')}
+                            ${st.pros.map((p) => `<div class="clash-item"><strong>${p.t}</strong><span>${p.d}</span></div>`).join('')}
                         </div>
                         <div class="clash-vs" style="text-align:center;font-family:var(--font-cinema);font-size:1.3rem;letter-spacing:0.2em;color:var(--gold);">VS</div>
                         <div class="clash-card cons">
                             <div class="clash-h">DISADVANTAGES</div>
-                            ${act.cons.map((c) => `<div class="clash-item"><strong>${c.t}</strong><span>${c.d}</span></div>`).join('')}
+                            ${st.cons.map((c) => `<div class="clash-item"><strong>${c.t}</strong><span>${c.d}</span></div>`).join('')}
                         </div>
                     </div>
                 `;
-            } else if (act.isFinale) {
+            } else if (st.layout === 'finale') {
                 panel.innerHTML = `
                     <div class="center-col">
-                        <div class="kicker"><span class="kicker-bar"></span>${act.kicker}<span class="kicker-bar"></span></div>
-                        <h2 class="cinema-title">${act.title}</h2>
-                        <p class="cinema-lead" style="max-width:58ch;">${act.lead}</p>
-                        <div class="finale-question">${act.finaleQuestion}</div>
-                        <div class="credits-strip" style="margin-top:0.3rem;">
-                            <span>${savedName}</span><span>·</span><span>${savedUni}</span><span>·</span><span>2026</span>
+                        <div class="kicker"><span class="kicker-bar"></span>${st.kicker}<span class="kicker-bar"></span></div>
+                        <h2 class="cinema-title">${st.title}</h2>
+                        <p class="cinema-lead" style="max-width:60ch;">${st.lead}</p>
+                        <div class="finale-question">${st.finaleQuestion}</div>
+                        <div class="credits-strip">
+                            <span class="credit-mirror-name">${savedName}</span><span>·</span><span class="credit-mirror-uni">${savedUni}</span><span>·</span><span>2026</span>
                         </div>
                         <div class="action-row" style="justify-content:center;">
-                            <button class="cinema-btn" data-jump="0" type="button">↺ Replay Presentation</button>
+                            <button class="cinema-btn primary" data-jump="0" type="button">↺ Fly VR Journey Again</button>
                         </div>
                     </div>
                 `;
             } else {
                 let inner = `
                     <div class="story-col">
-                        <div class="kicker"><span class="kicker-bar"></span>${act.kicker}</div>
-                        <h1 class="cinema-title">${act.title}</h1>
-                        <p class="cinema-lead">${act.lead}</p>
+                        <div class="kicker"><span class="kicker-bar"></span>${st.kicker}</div>
+                        <h1 class="cinema-title">${st.title}</h1>
+                        <p class="cinema-lead">${st.lead}</p>
                 `;
-
-                if (act.isCover) {
+                if (st.layout === 'cover') {
                     inner += `
                         <div class="credits-strip">
                             <span class="editable-credit" data-k="vr_cinema_name" contenteditable="false">${savedName}</span>
@@ -2376,177 +549,117 @@
                             <span>2026</span>
                         </div>
                         <div class="action-row">
-                            <button class="cinema-btn" data-jump="1" type="button">Begin Experience →</button>
+                            <button class="cinema-btn primary" data-jump="1" type="button">Launch VR Flight →</button>
                         </div>
                     `;
                 }
-
-                if (act.pioneers) {
-                    inner += `<div class="pioneer-strip">` + act.pioneers.map((p) => `
+                if (st.pioneers) {
+                    inner += `<div class="pioneer-strip">` + st.pioneers.map((p) => `
                         <div class="pioneer-badge">
                             <img src="${p.img}" alt="${p.name}">
                             <div><span class="pioneer-name">${p.name}</span><span class="pioneer-year">${p.year}</span></div>
                         </div>
                     `).join('') + `</div>`;
                 }
-
-                if (act.beats) {
-                    inner += `<ul class="beat-list">` + act.beats.map((b) => `
+                if (st.beats) {
+                    inner += `<ul class="beat-list">` + st.beats.map((b) => `
                         <li class="beat-row"><span class="beat-tag">${b.tag}</span><span class="beat-copy">${b.copy}</span></li>
                     `).join('') + `</ul>`;
                 }
-
-                if (act.quote) {
-                    inner += `<blockquote class="cinema-quote">${act.quote}</blockquote>`;
+                if (st.quote) {
+                    inner += `<blockquote class="cinema-quote">${st.quote}</blockquote>`;
                 }
-
-                if (act.hasStereoDemo) {
+                if (st.hasExplodeDemo || st.hasStereoDemo) {
                     inner += `
                         <div class="action-row">
-                            <button class="cinema-btn" id="explodeToggleBtn" type="button">Explode 3D Layers</button>
-                            <button class="cinema-btn" id="stereoToggleBtn" type="button">Demo: Split Dual-Eye VR View</button>
+                            <button class="cinema-btn primary" id="demoBtn-${idx}" data-demo="${idx}" type="button">⚡ Explode 3D Layers</button>
+                            <button class="cinema-btn" id="stereoToggleBtn" type="button">Demo: Dual-Eye VR View</button>
                         </div>
+                        <div class="demo-readout" id="demoOut-${idx}" aria-live="polite"></div>
+                    `;
+                } else if (st.demoAction) {
+                    inner += `
+                        <div class="action-row">
+                            <button class="cinema-btn primary" data-demo="${idx}" id="demoBtn-${idx}" type="button">⚡ ${st.demoAction.label}</button>
+                        </div>
+                        <div class="demo-readout" id="demoOut-${idx}" aria-live="polite"></div>
                     `;
                 }
-
                 inner += `</div>`;
                 panel.innerHTML = inner;
             }
 
-            slidesContainer.appendChild(panel);
+            stationsLayer.appendChild(panel);
             panelEls.push(panel);
 
-            // Scrubber button
             const sb = document.createElement('button');
             sb.type = 'button';
             sb.className = 'scrub-frame' + (idx === 0 ? ' active' : '');
-            sb.title = `${act.roman} — ${act.short}`;
-            sb.setAttribute('aria-label', `${act.roman}: ${act.short}`);
+            sb.title = `Station ${st.num} — ${st.short}`;
+            sb.setAttribute('aria-label', `Station ${st.num}: ${st.short}`);
             sb.innerHTML = '<span class="scrub-pip"></span>';
-            sb.addEventListener('click', () => goTo(idx));
+            sb.addEventListener('click', () => flyTo(idx));
             filmScrubber.appendChild(sb);
             scrubBtns.push(sb);
         });
 
-        /* =========================================================
-           5. SEAMLESS DOLLY NAVIGATION + DUAL-SCREEN PRESENTER SYNC
-           ========================================================= */
         let current = 0;
         let cueOpen = false;
         let editMode = false;
         let stereoOn = false;
         let wheelLock = false;
+        let autoExplodeTimer = null;
         const startTime = Date.now();
-        const targetParticleColor = new THREE.Color(ACTS[0].particleColor);
 
-        // Real-time synchronization channel with 2nd-screen presenter.html!
-        const syncChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('vr_cinema_sync') : null;
-        if (syncChannel) {
-            syncChannel.onmessage = (ev) => {
-                if (ev.data && typeof ev.data.slide === 'number' && ev.data.slide !== current) {
-                    goTo(ev.data.slide, true);
-                }
+        function handleDemoResult(idx, res) {
+            if (!res) return;
+            const outEl = document.getElementById(`demoOut-${idx}`);
+            const btnEl = document.getElementById(`demoBtn-${idx}`);
+            const statusText = typeof res === 'string' ? res : res.status;
+            if (outEl && statusText) {
+                outEl.textContent = statusText;
+                outEl.classList.add('visible');
+            }
+            if (btnEl && typeof res === 'object' && res.nextLabel) {
+                btnEl.textContent = `⚡ ${res.nextLabel}`;
+            }
+            if (typeof res === 'object' && res.telemetry) {
+                topTelemetry.textContent = res.telemetry;
+            }
+            score.playDemoPing();
+        }
+
+        const world = window.initVRWorld(document.getElementById('vr-world-canvas'), (res) => {
+            handleDemoResult(current, res);
+        });
+
+        // Dual-Screen Presenter Sync (supports remote slide changes + remote 3D Demo triggers!)
+        const syncCh = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('vr_cinema_sync') : null;
+        if (syncCh) {
+            syncCh.onmessage = (ev) => {
+                if (!ev.data) return;
+                if (typeof ev.data.slide === 'number' && ev.data.slide !== current) flyTo(ev.data.slide, true);
+                if (ev.data.triggerDemo && world) world.triggerDemo(current);
             };
         }
         window.addEventListener('storage', (ev) => {
             if (ev.key === 'vr_cinema_active_slide' && ev.newValue !== null) {
                 const n = Number(ev.newValue);
-                if (!Number.isNaN(n) && n !== current) goTo(n, true);
+                if (!Number.isNaN(n) && n !== current) flyTo(n, true);
             }
         });
 
-        function broadcastSlide(idx) {
+        function broadcast(idx) {
             localStorage.setItem('vr_cinema_active_slide', String(idx));
-            if (syncChannel) syncChannel.postMessage({ slide: idx });
+            if (syncCh) syncCh.postMessage({ slide: idx });
         }
 
         function updateTeleprompter(idx) {
-            const act = ACTS[idx];
-            tpTitle.textContent = `PRESENTER CUE — ${act.roman} · ${act.short}`;
-            tpBeats.innerHTML = act.cues.map((c) => `<li><span class="tp-cue">${c.tag}</span>${c.text}</li>`).join('');
-            const next = ACTS[idx + 1];
-            tpNext.textContent = next ? `UP NEXT: ${next.roman} — ${next.short.toUpperCase()}` : 'FINAL SLIDE — OPEN FOR Q&A';
-        }
-
-        function syncExplodeButton() {
-            const btn = document.getElementById('explodeToggleBtn');
-            if (!btn) return;
-            btn.textContent = vrExploded ? 'Assemble 3D Headset' : 'Explode 3D Layers';
-            btn.classList.toggle('active', !vrExploded);
-        }
-
-        function updateHoloHint() {
-            if (!holoHint) return;
-            const hasHolo = Boolean(holoEnabled && holoGroups[current] && !cueOpen && !stereoOn);
-            holoHint.classList.toggle('visible', hasHolo);
-            const hintSpan = holoHint.querySelector('span:last-child');
-            if (hintSpan) {
-                if (current === 2) hintSpan.textContent = '1968 Sword of Damocles · Drag 360°';
-                else if (current === 3) hintSpan.textContent = '3D VR Headset · Auto-Orbit & Drag 360°';
-                else hintSpan.textContent = '3D VFX · Drag to Orbit';
-            }
-            // On Act III & Act IV, hide static backdrop cleanly when real-time 3D hero sculpture is active!
-            if (worldEls[2]) worldEls[2].classList.toggle('hide-for-3d', Boolean(holoEnabled && current === 2));
-            if (worldEls[3]) worldEls[3].classList.toggle('hide-for-3d', Boolean(holoEnabled && !stereoOn && current === 3));
-        }
-
-        function goTo(nextIdx, fromSync = false) {
-            const target = Math.max(0, Math.min(ACTS.length - 1, nextIdx));
-            if (target === current) return;
-
-            const dir = target > current ? 'next' : 'prev';
-            const prevIdx = current;
-            current = target;
-            const act = ACTS[current];
-
-            // Close stereo demo cleanly when leaving Act IV
-            if (stereoOn && current !== 3) toggleStereo(false);
-
-            // Smooth 1.15s cinematic depth-dolly cross-dissolve (ZERO hard jumps!)
-            worldEls.forEach((el, i) => {
-                el.classList.remove('is-active', 'is-exiting-next', 'is-exiting-prev');
-                if (i === current) el.classList.add('is-active');
-                else if (i === prevIdx) el.classList.add(dir === 'next' ? 'is-exiting-next' : 'is-exiting-prev');
-            });
-
-            panelEls.forEach((el, i) => el.classList.toggle('is-active', i === current));
-            scrubBtns.forEach((b, i) => b.classList.toggle('active', i === current));
-
-            document.documentElement.style.setProperty('--accent', act.accent);
-            topActTag.textContent = `${act.roman} — ${act.short}`;
-            actCounter.textContent = `${String(current + 1).padStart(2, '0')} / ${ACTS.length}`;
-
-            cinemaScrim.classList.remove('center-mode', 'split-mode');
-            if (act.scrimMode === 'center') cinemaScrim.classList.add('center-mode');
-            else if (act.scrimMode === 'split') cinemaScrim.classList.add('split-mode');
-
-            targetParticleColor.set(act.particleColor);
-            dollyBoost = 1.0; // Smoothly surges 3D floating dust forward during dissolve
-            // Reset drag spin & idle turntable angle smoothly on act change
-            dragTargetY = 0;
-            dragTargetX = 0;
-            autoSpinY = 0;
-
-            // Cinematic Auto-Explode Entrance on Act IV: arrives ASSEMBLED (1 solid unit), then explodes!
-            if (autoExplodeTimer) { clearTimeout(autoExplodeTimer); autoExplodeTimer = null; }
-            if (current === 3) {
-                vrExploded = false;
-                vrExplodeCur = 0.0;
-                vrLayerProg = [0, 0, 0, 0, 0, 0, 0];
-                syncExplodeButton();
-                autoExplodeTimer = setTimeout(() => {
-                    if (current === 3) {
-                        vrExploded = true;
-                        syncExplodeButton();
-                    }
-                }, 1250);
-            }
-
-            score.playDollySwell(act.chord);
-            updateTeleprompter(current);
-            updateHoloHint();
-
-            if (!fromSync) broadcastSlide(current);
+            const st = STATIONS[idx];
+            tpTitle.textContent = `PRESENTER CUE — STATION ${st.num} · ${st.short.toUpperCase()}`;
+            tpBeats.innerHTML = st.cues.map((c) => `<li><span class="tp-cue">${c.tag}</span>${c.text}</li>`).join('');
+            const next = STATIONS[idx + 1];
+            tpNext.textContent = next ? `UP NEXT: STATION ${next.num} — ${next.short.toUpperCase()}` : 'FINAL STATION — Q&A';
         }
 
         function toggleStereo(force) {
@@ -2554,41 +667,82 @@
             stereoOverlay.classList.toggle('open', stereoOn);
             const btn = document.getElementById('stereoToggleBtn');
             if (btn) {
-                btn.classList.toggle('active', stereoOn);
-                btn.textContent = stereoOn ? 'Exit Dual-Eye Demo (Return to 3D)' : 'Demo: Split Dual-Eye VR View';
+                btn.classList.toggle('primary', stereoOn);
+                btn.textContent = stereoOn ? 'Exit Dual-Eye Demo' : 'Demo: Dual-Eye VR View';
             }
-            updateHoloHint();
         }
 
-        function openPresenterWindow() {
-            broadcastSlide(current);
-            window.open('./presenter.html', 'vr_presenter_console', 'width=920,height=660');
+        function flyTo(nextIdx, fromSync = false) {
+            const target = Math.max(0, Math.min(STATIONS.length - 1, nextIdx));
+            if (target === current) return;
+            current = target;
+            const st = STATIONS[current];
+
+            if (stereoOn && current !== 3) toggleStereo(false);
+            if (world) world.flyTo(current, st.starColor);
+
+            ambientEls.forEach((el, i) => {
+                el.classList.toggle('is-active', i === current);
+                el.classList.toggle('dim-hero', i === 2 || i === 3);
+            });
+            panelEls.forEach((el, i) => el.classList.toggle('is-active', i === current));
+            scrubBtns.forEach((b, i) => b.classList.toggle('active', i === current));
+
+            document.documentElement.style.setProperty('--accent', st.accent);
+            topStationTag.textContent = `STATION ${st.num} — ${st.short}`;
+            topTelemetry.textContent = st.telemetry;
+            actCounter.textContent = `${st.num} / ${STATIONS.length}`;
+
+            cinemaScrim.classList.remove('center-mode', 'split-mode');
+            if (st.layout === 'finale') cinemaScrim.classList.add('center-mode');
+            else if (st.layout === 'clash') cinemaScrim.classList.add('split-mode');
+
+            // Auto-explode entrance on Station 04 (arrives assembled as 1 unit, then bursts open!)
+            if (autoExplodeTimer) { clearTimeout(autoExplodeTimer); autoExplodeTimer = null; }
+            if (current === 3 && world) {
+                world.resetExplodeImmediate();
+                const dBtn = document.getElementById('demoBtn-3');
+                if (dBtn) dBtn.textContent = '⚡ Explode 3D Layers';
+                autoExplodeTimer = setTimeout(() => {
+                    if (current === 3) world.setExploded(true);
+                }, 1250);
+            }
+
+            score.playFlightSwoop(st.chord);
+            updateTeleprompter(current);
+            if (!fromSync) broadcast(current);
         }
 
-        // Bind inline slide buttons
+        // Bind Inline Buttons
         document.querySelectorAll('[data-jump]').forEach((b) => {
-            b.addEventListener('click', () => goTo(Number(b.dataset.jump)));
+            b.addEventListener('click', () => flyTo(Number(b.dataset.jump)));
+        });
+        document.querySelectorAll('[data-demo]').forEach((b) => {
+            b.addEventListener('click', () => {
+                const idx = Number(b.dataset.demo);
+                if (idx === 3 && autoExplodeTimer) { clearTimeout(autoExplodeTimer); autoExplodeTimer = null; }
+                if (world) world.triggerDemo(idx);
+            });
         });
         const stereoBtn = document.getElementById('stereoToggleBtn');
         if (stereoBtn) stereoBtn.addEventListener('click', () => toggleStereo());
-        const explodeBtn = document.getElementById('explodeToggleBtn');
-        if (explodeBtn) {
-            explodeBtn.addEventListener('click', () => {
-                if (autoExplodeTimer) { clearTimeout(autoExplodeTimer); autoExplodeTimer = null; }
-                vrExploded = !vrExploded;
-                syncExplodeButton();
-            });
-        }
 
         document.querySelectorAll('.editable-credit').forEach((el) => {
             el.addEventListener('input', () => {
-                localStorage.setItem(el.dataset.k, el.textContent.trim() || el.textContent);
+                const val = el.textContent.trim() || el.textContent;
+                localStorage.setItem(el.dataset.k, val);
+                if (el.dataset.k === 'vr_cinema_name') document.querySelectorAll('.credit-mirror-name').forEach((m) => { m.textContent = val; });
+                if (el.dataset.k === 'vr_cinema_uni') document.querySelectorAll('.credit-mirror-uni').forEach((m) => { m.textContent = val; });
             });
         });
 
-        // Bottom Bar Controls
-        document.getElementById('prevBtn').addEventListener('click', () => goTo(current - 1));
-        document.getElementById('nextBtn').addEventListener('click', () => goTo(current + 1));
+        function openPresenterWindow() {
+            broadcast(current);
+            window.open('./presenter.html', 'vr_presenter_console', 'width=940,height=680');
+        }
+
+        document.getElementById('prevBtn').addEventListener('click', () => flyTo(current - 1));
+        document.getElementById('nextBtn').addEventListener('click', () => flyTo(current + 1));
         document.getElementById('popoutBtn').addEventListener('click', openPresenterWindow);
         document.getElementById('openConsoleInsideBtn').addEventListener('click', openPresenterWindow);
 
@@ -2597,15 +751,7 @@
             tpDock.classList.toggle('open', cueOpen);
             tpDock.setAttribute('aria-hidden', String(!cueOpen));
             document.getElementById('cueBtn').classList.toggle('is-active', cueOpen);
-            updateHoloHint();
-        });
-
-        document.getElementById('holoBtn').addEventListener('click', () => {
-            holoEnabled = !holoEnabled;
-            const b = document.getElementById('holoBtn');
-            b.textContent = holoEnabled ? '3D: On' : '3D: Off';
-            b.classList.toggle('is-active', !holoEnabled);
-            updateHoloHint();
+            orbitHint.style.opacity = cueOpen ? '0' : '1';
         });
 
         document.getElementById('audioBtn').addEventListener('click', () => {
@@ -2620,7 +766,7 @@
             document.body.classList.toggle('edit-mode', editMode);
             document.getElementById('editBtn').classList.toggle('is-active', editMode);
             document.querySelectorAll('.editable-credit').forEach((el) => el.setAttribute('contenteditable', String(editMode)));
-            if (editMode && current !== 0) goTo(0);
+            if (editMode && current !== 0) flyTo(0);
         });
 
         document.getElementById('fsBtn').addEventListener('click', () => {
@@ -2628,20 +774,21 @@
             else document.exitFullscreen?.().catch(() => {});
         });
 
-        // Smooth Keyboard, Wheel & Touch Navigation
         document.addEventListener('keydown', (e) => {
             if (e.target && e.target.getAttribute('contenteditable') === 'true') {
                 if (e.key === 'Escape') document.getElementById('editBtn').click();
                 return;
             }
-            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); goTo(current + 1); }
-            else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); goTo(current - 1); }
-            else if (e.key === 'Home') { e.preventDefault(); goTo(0); }
-            else if (e.key === 'End') { e.preventDefault(); goTo(ACTS.length - 1); }
+            if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); flyTo(current + 1); }
+            else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); flyTo(current - 1); }
+            else if (e.key === 'Home') { e.preventDefault(); flyTo(0); }
+            else if (e.key === 'End') { e.preventDefault(); flyTo(STATIONS.length - 1); }
+            else if ((e.key === 'x' || e.key === 'X' || e.key === 'd' || e.key === 'D') && world) {
+                if (current === 3 && autoExplodeTimer) { clearTimeout(autoExplodeTimer); autoExplodeTimer = null; }
+                world.triggerDemo(current);
+            }
             else if (e.key === 't' || e.key === 'T' || e.key === 'n' || e.key === 'N') document.getElementById('cueBtn').click();
             else if (e.key === 'p' || e.key === 'P') openPresenterWindow();
-            else if (e.key === 'h' || e.key === 'H') document.getElementById('holoBtn').click();
-            else if ((e.key === 'x' || e.key === 'X') && current === 3) document.getElementById('explodeToggleBtn')?.click();
             else if (e.key === 's' || e.key === 'S') document.getElementById('audioBtn').click();
             else if (e.key === 'e' || e.key === 'E') document.getElementById('editBtn').click();
             else if (e.key === 'f' || e.key === 'F') document.getElementById('fsBtn').click();
@@ -2654,161 +801,27 @@
         window.addEventListener('wheel', (e) => {
             if (cueOpen || wheelLock || Math.abs(e.deltaY) < 28) return;
             wheelLock = true;
-            if (e.deltaY > 0) goTo(current + 1);
-            else goTo(current - 1);
-            setTimeout(() => { wheelLock = false; }, 900);
+            if (e.deltaY > 0) flyTo(current + 1); else flyTo(current - 1);
+            setTimeout(() => { wheelLock = false; }, 850);
         }, { passive: true });
 
         let touchX = 0;
         window.addEventListener('touchstart', (e) => { touchX = e.changedTouches[0].clientX; }, { passive: true });
         window.addEventListener('touchend', (e) => {
             const dx = e.changedTouches[0].clientX - touchX;
-            if (Math.abs(dx) > 52) goTo(current + (dx < 0 ? 1 : -1));
+            if (Math.abs(dx) > 52) flyTo(current + (dx < 0 ? 1 : -1));
         }, { passive: true });
 
-        // Live 3D Mouse Parallax + Interactive Drag-to-Rotate for 3D Holograms
-        const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
-        let isDragging3D = false;
-        let dragLastX = 0, dragLastY = 0;
-        let dragTargetX = 0, dragTargetY = 0;
-        let dragRotX = 0, dragRotY = 0;
-
-        window.addEventListener('pointerdown', (e) => {
-            if (editMode || !holoEnabled || !holoGroups[current]) return;
-            if (e.target.closest('button, a, .teleprompter-dock, .letterbox-top, .letterbox-bottom')) return;
-            if (e.pointerType === 'touch') return;
-            if (e.pointerType === 'mouse' && e.button !== 0) return;
-            isDragging3D = true;
-            dragLastX = e.clientX;
-            dragLastY = e.clientY;
-            document.body.classList.add('dragging-3d');
-        });
-        window.addEventListener('pointermove', (e) => {
-            mouse.x = (e.clientX / window.innerWidth) - 0.5;
-            mouse.y = (e.clientY / window.innerHeight) - 0.5;
-            if (isDragging3D) {
-                const dx = e.clientX - dragLastX;
-                const dy = e.clientY - dragLastY;
-                dragLastX = e.clientX;
-                dragLastY = e.clientY;
-                dragTargetY += dx * 0.0085;
-                dragTargetX = Math.max(-0.85, Math.min(0.85, dragTargetX + dy * 0.0065));
-            }
-        }, { passive: true });
-        window.addEventListener('pointerup', () => {
-            if (isDragging3D) {
-                isDragging3D = false;
-                document.body.classList.remove('dragging-3d');
-            }
-        });
-        window.addEventListener('pointercancel', () => {
-            isDragging3D = false;
-            document.body.classList.remove('dragging-3d');
-        });
-
-        window.addEventListener('resize', () => {
-            if (renderer && camera) {
-                camera.aspect = window.innerWidth / window.innerHeight;
-                camera.updateProjectionMatrix();
-                renderer.setSize(window.innerWidth, window.innerHeight);
-            }
-        });
-
-        // Initialize Act 0 state
-        updateTeleprompter(0);
-        broadcastSlide(0);
-
-        /* =========================================================
-           6. 60FPS PARALLAX, TIMER & VOLUMETRIC DUST LOOP
-           ========================================================= */
-        function tick() {
-            requestAnimationFrame(tick);
-
-            mouse.sx += (mouse.x - mouse.sx) * 0.055;
-            mouse.sy += (mouse.y - mouse.sy) * 0.055;
-
-            // Gentle, cinema-smooth 3D parallax camera motion
-            const rx = (-mouse.sy * 2.2).toFixed(3);
-            const ry = (mouse.sx * 2.8).toFixed(3);
-            const tx = (-mouse.sx * 18).toFixed(2);
-            const ty = (-mouse.sy * 12).toFixed(2);
-            worldParallax.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translate3d(${tx}px, ${ty}px, 0)`;
-
-            // Live Presentation Timer
-            const elapsedSec = Math.floor((Date.now() - startTime) / 1000);
-            const mm = String(Math.floor(elapsedSec / 60)).padStart(2, '0');
-            const ss = String(elapsedSec % 60).padStart(2, '0');
-            timerDisplay.textContent = `TALK ${mm}:${ss}`;
+        setInterval(() => {
+            const s = Math.floor((Date.now() - startTime) / 1000);
+            const mm = String(Math.floor(s / 60)).padStart(2, '0');
+            const ss = String(s % 60).padStart(2, '0');
+            timerDisplay.textContent = `FLIGHT ${mm}:${ss}`;
             tpClock.textContent = `${mm}:${ss} / 07:00`;
+        }, 500);
 
-            // Animate Three.js Volumetric Atmosphere Particles + Interactive 3D Holograms
-            if (renderer && pGeo && pMat) {
-                const t = (Date.now() - startTime) * 0.001;
-                dollyBoost *= 0.94;
-                pMat.color.lerp(targetParticleColor, 0.04);
-                const arr = pGeo.attributes.position.array;
-                const speed = 0.015 + dollyBoost * 0.28;
-                for (let i = 0; i < P_COUNT; i++) {
-                    arr[i * 3 + 2] += speed;
-                    if (arr[i * 3 + 2] > 12) arr[i * 3 + 2] = -14;
-                }
-                pGeo.attributes.position.needsUpdate = true;
-
-                // Smoothly ease interactive 3D drag rotation + continuous 360° idle turntable on Act III & IV!
-                dragRotX += (dragTargetX - dragRotX) * 0.08;
-                dragRotY += (dragTargetY - dragRotY) * 0.08;
-                if (!isDragging3D && holoEnabled && !stereoOn && (current === 2 || current === 3)) {
-                    autoSpinY += current === 3 ? 0.0044 : 0.0038;
-                }
-                const isMobile = window.innerWidth <= 900;
-
-                Object.keys(holoGroups).forEach((k) => {
-                    const idx = Number(k);
-                    const g = holoGroups[idx];
-                    const want = (holoEnabled && !stereoOn && idx === current) ? 1 : 0;
-                    const rate = want > holoFade[idx] ? 0.065 : 0.15;
-                    holoFade[idx] += (want - holoFade[idx]) * rate;
-                    const f = holoFade[idx];
-
-                    if (f < 0.006) {
-                        g.visible = false;
-                        return;
-                    }
-                    g.visible = true;
-
-                    // Position cleanly over the open right-side stage (centered on Eclipse Finale / top on Mobile)
-                    if (g.userData.centerMode) {
-                        g.position.set(0, isMobile ? 1.55 : 0.05, 0);
-                    } else if (isMobile) {
-                        g.position.set(0, idx === 2 ? 1.95 : (idx === 3 ? 2.1 : 2.05), 0);
-                    } else {
-                        const dx = idx === 2 ? 3.95 : (idx === 3 ? 4.38 : 4.15);
-                        g.position.set(dx, idx === 2 ? -0.05 : 0.05, 0);
-                    }
-
-                    const baseScale = isMobile ? (idx === 2 || idx === 3 ? 0.52 : 0.62) : 1.0;
-                    const s = baseScale * (0.82 + 0.18 * f);
-                    g.scale.setScalar(s);
-
-                    // Interactive mouse tilt + drag rotation + continuous idle 360° turntable on Acts III & IV
-                    const spinOffset = (idx === 2 || idx === 3) ? autoSpinY : 0;
-                    g.rotation.y = spinOffset + dragRotY + mouse.sx * (idx === 2 || idx === 3 ? 0.36 : 0.42);
-                    g.rotation.x = dragRotX + mouse.sy * (idx === 2 || idx === 3 ? 0.24 : 0.28);
-
-                    if (holoAnimators[idx]) holoAnimators[idx](t);
-                    g.userData.mats.forEach((m) => {
-                        m.opacity = m.userData.baseOpacity * f;
-                        if (m.userData.isSolidPBR) m.depthWrite = f > 0.55;
-                    });
-                });
-
-                camera.position.x = mouse.sx * 1.1;
-                camera.position.y = -mouse.sy * 0.7;
-                camera.lookAt(0, 0, 0);
-                renderer.render(scene, camera);
-            }
-        }
-        requestAnimationFrame(tick);
+        updateTeleprompter(0);
+        broadcast(0);
     })();
     </script>
 </body>

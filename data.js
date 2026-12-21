@@ -77,10 +77,10 @@ window.VR_STATIONS = [
       { tag: '1968', copy: '<strong>The Sword of Damocles</strong> — Ivan Sutherland created the first VR headset in history.' },
       { tag: '1987', copy: '<strong>"Virtual Reality"</strong> — Jaron Lanier coined the term for the very first time.' }
     ],
-    demoAction: { label: 'Power On 1968 CRT Lenses' },
+    demoAction: { label: 'Switch to Live 3D 1968 Damocles' },
     cues: [
       { tag: '1962', text: '"The idea began in 1962 with scientist Morton Heilig, who created Sensorama—the first machine to simulate multi-sensory reality."' },
-      { tag: '1968', text: '"In 1968, Ivan Sutherland built the first VR headset in history, called The Sword of Damocles because it hung from the ceiling."' },
+      { tag: '1968', text: '"In 1968, Ivan Sutherland built the first VR headset in history, called The Sword of Damocles. Click [Switch to Live 3D 1968 Damocles] to rotate it live!"' },
       { tag: '1987', text: '"And in 1987, Jaron Lanier officially coined the term Virtual Reality for the first time."' }
     ]
   },
@@ -133,9 +133,9 @@ window.VR_STATIONS = [
       { tag: 'MR', copy: '<strong>Mixed Reality</strong> — Merges both worlds so digital objects physically interact with your room.' }
     ],
     quote: '“The first takes you to another world, the second adds to your world, and the third merges them together.”',
-    demoAction: { label: 'Cycle Focus: VR → AR → MR' },
+    demoAction: { label: 'Highlight Orb: VR → AR → MR' },
     cues: [
-      { tag: 'COMPARE', text: 'Point across the 3 floating 3D spheres: "VR puts you in a 100% digital world; AR overlays digital elements onto your real room; MR merges both so they interact physically."' },
+      { tag: 'COMPARE', text: 'Point across the 3 glass orbs on the right: "VR (bottom gold galaxy) puts you in a 100% digital world; AR (center blue hex) overlays digital elements onto your room; MR (top interlocking rings) merges both together."' },
       { tag: 'PUNCHLINE', text: 'Deliver the summary slowly: "In short: the first takes you to another world, the second adds to your world, and the third merges them together."' }
     ]
   },

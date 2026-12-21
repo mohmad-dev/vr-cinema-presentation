@@ -3,26 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Virtual Reality — Beyond The Screen | 3D Station Flight</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <title>Virtual Reality — Continuous 3D Odyssey | Taha Ahmed Taha</title>
     <style>
         :root {
             --bg-void: #03050b;
-            --bar-bg: rgba(4, 6, 12, 0.88);
+            --bar-bg: rgba(4, 6, 12, 0.92);
             --ink-bright: #FAF6EE;
-            --ink-soft: #E2DBD0;
-            --ink-muted: #9E978B;
+            --ink-soft: #DCD5C9;
+            --ink-muted: #989286;
             --gold: #E8B86D;
             --accent: #E88B52;
             --hairline: rgba(232, 184, 109, 0.28);
-            --hairline-soft: rgba(250, 246, 238, 0.14);
+            --hairline-soft: rgba(250, 246, 238, 0.12);
             --bar-top: clamp(38px, 4.8vh, 46px);
-            --bar-bot: clamp(48px, 5.8vh, 56px);
-            --font-cinema: 'Cinzel', 'Georgia', 'Palatino Linotype', serif;
-            --font-sans: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
-            --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+            --bar-bot: clamp(46px, 5.8vh, 54px);
+            --font-cinema: 'Georgia', 'Palatino Linotype', 'Times New Roman', serif;
+            --font-sans: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-mono: 'Consolas', 'Courier New', monospace;
             --ease-flight: cubic-bezier(0.22, 1, 0.36, 1);
         }
 
@@ -34,41 +31,42 @@
         }
         body.dragging-3d { cursor: grabbing !important; user-select: none; }
 
-        /* Continuous Full-Screen 60fps 3D Cinema Flight Canvas */
+        /* Continuous Full-Screen 60fps 3D Flight Universe Canvas */
         #vr-world-canvas {
             position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: block;
         }
 
-        /* Smart Directional Scrim (keeps pure cover bright & crisp, left copy razor-sharp!) */
+        /* Soft Directional Scrim so Left Text is Razor-Sharp while 3D World Shines Vividly */
         .cinema-scrim {
-            position: fixed; inset: 0; z-index: 4; pointer-events: none;
-            background: linear-gradient(90deg, rgba(3, 5, 11, 0.88) 0%, rgba(3, 5, 11, 0.62) 34%, rgba(3, 5, 11, 0.08) 54%, rgba(3, 5, 11, 0.0) 100%);
-            transition: background 0.9s var(--ease-flight);
+            position: fixed; inset: 0; z-index: 3; pointer-events: none;
+            background: linear-gradient(90deg, rgba(3, 5, 11, 0.90) 0%, rgba(3, 5, 11, 0.68) 38%, rgba(3, 5, 11, 0.14) 60%, rgba(3, 5, 11, 0.0) 100%);
+            transition: background 0.8s var(--ease-flight);
         }
         .cinema-scrim.cover-pure {
             background:
-                linear-gradient(90deg, rgba(3, 5, 11, 0.56) 0%, rgba(3, 5, 11, 0.22) 38%, rgba(3, 5, 11, 0.0) 68%),
-                radial-gradient(ellipse 95% 88% at 62% 52%, transparent 45%, rgba(3, 5, 11, 0.42) 100%);
+                linear-gradient(90deg, rgba(3, 5, 11, 0.56) 0%, rgba(3, 5, 11, 0.18) 38%, rgba(3, 5, 11, 0.0) 68%),
+                radial-gradient(ellipse 96% 88% at 62% 52%, transparent 48%, rgba(3, 5, 11, 0.42) 100%);
         }
         .cinema-scrim.center-mode {
-            background: radial-gradient(ellipse 68% 64% at 50% 50%, rgba(3, 5, 11, 0.72) 0%, rgba(3, 5, 11, 0.18) 70%, rgba(3, 5, 11, 0.58) 100%);
+            background: radial-gradient(ellipse 66% 62% at 50% 50%, rgba(3, 5, 11, 0.72) 0%, rgba(3, 5, 11, 0.18) 70%, rgba(3, 5, 11, 0.58) 100%);
         }
         .cinema-scrim.split-mode {
-            background: linear-gradient(90deg, rgba(3, 5, 11, 0.82) 0%, rgba(3, 5, 11, 0.04) 50%, rgba(3, 5, 11, 0.82) 100%);
+            background: linear-gradient(90deg, rgba(3, 5, 11, 0.84) 0%, rgba(3, 5, 11, 0.04) 50%, rgba(3, 5, 11, 0.84) 100%);
         }
 
-        /* Optional Live Dual-Eye Stereoscopic Lens Split Demo (Station 04) */
+        /* Dual-Eye Stereoscopic Lens Split Demo (Station 04) */
         .stereo-overlay {
-            position: fixed; inset: var(--bar-top) 0 var(--bar-bot) 0; z-index: 9;
+            position: fixed; inset: var(--bar-top) 0 var(--bar-bot) 0; z-index: 30;
             display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 14px;
-            background: rgba(3, 5, 10, 0.92); backdrop-filter: blur(8px);
-            opacity: 0; pointer-events: none; transition: opacity 0.5s var(--ease-flight);
+            background: rgba(3, 5, 11, 0.94); backdrop-filter: blur(8px);
+            opacity: 0; pointer-events: none; transition: opacity 0.45s var(--ease-flight);
         }
-        .stereo-overlay.open { opacity: 1; }
+        .stereo-overlay.open { opacity: 1; pointer-events: auto; }
+        body.stereo-active .stations-layer { opacity: 0; pointer-events: none; }
         .stereo-eye {
             position: relative; border-radius: 30% / 22%; overflow: hidden;
-            border: 1.5px solid rgba(96, 165, 250, 0.62);
-            box-shadow: inset 0 0 80px 24px rgba(3, 5, 10, 0.86);
+            border: 1.5px solid rgba(96, 165, 250, 0.65);
+            box-shadow: inset 0 0 80px 24px rgba(3, 5, 11, 0.86);
         }
         .stereo-eye img { width: 108%; height: 108%; object-fit: cover; display: block; }
         .stereo-eye.left img { transform: translateX(-2.8%); }
@@ -80,70 +78,69 @@
             padding: 0.3rem 0.85rem; border-radius: 999px; border: 1px solid rgba(96, 165, 250, 0.72);
             white-space: nowrap;
         }
+        .stereo-exit-btn {
+            position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%); z-index: 5;
+        }
 
         /* Anamorphic Telemetry Bars */
         .letterbox-top, .letterbox-bottom {
             position: fixed; left: 0; right: 0; z-index: 40;
-            background: var(--bar-bg); backdrop-filter: blur(14px);
+            background: var(--bar-bg); backdrop-filter: blur(12px);
             display: flex; align-items: center; justify-content: space-between;
             padding: 0 clamp(0.9rem, 2.8vw, 2.6rem);
             font-family: var(--font-mono); font-size: clamp(0.62rem, 0.74vw, 0.72rem);
             letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-muted);
-            transition: opacity 0.6s ease;
+            transition: opacity 0.5s ease;
         }
-        .letterbox-top { top: 0; height: var(--bar-top); border-bottom: 1px solid rgba(232, 184, 109, 0.18); }
-        .letterbox-bottom { bottom: 0; height: var(--bar-bot); border-top: 1px solid rgba(232, 184, 109, 0.18); }
-        body.cover-pure-mode .letterbox-top { opacity: 0.25; }
+        .letterbox-top { top: 0; height: var(--bar-top); border-bottom: 1px solid rgba(232, 184, 109, 0.16); }
+        .letterbox-bottom { bottom: 0; height: var(--bar-bot); border-top: 1px solid rgba(232, 184, 109, 0.16); }
+        body.cover-pure-mode .letterbox-top { opacity: 0.22; }
         body.cover-pure-mode .letterbox-top:hover { opacity: 1; }
 
         .rec-badge { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--ink-bright); }
-        .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); transition: background 0.4s ease; }
-        .telemetry-tag { color: var(--accent); font-weight: 600; transition: color 0.4s ease; }
+        .rec-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+        .telemetry-tag { color: var(--accent); font-weight: 600; }
 
-        /* Floating Station Story Layer */
-        .stations-layer { position: fixed; inset: var(--bar-top) 0 var(--bar-bot) 0; z-index: 12; pointer-events: none; }
+        /* Continuous Floating Station Overlay Container */
+        .stations-layer {
+            position: fixed; inset: var(--bar-top) 0 var(--bar-bot) 0;
+            z-index: 12; pointer-events: none;
+            transition: opacity 0.35s ease;
+        }
         .station-panel {
             position: absolute; inset: 0;
             padding: clamp(1.2rem, 3.6vw, 3.6rem);
             display: flex; flex-direction: column; justify-content: center;
-            opacity: 0; transform: translate3d(0, 20px, 0); pointer-events: none;
-            transition: opacity 0.72s var(--ease-flight), transform 0.85s var(--ease-flight);
+            opacity: 0; transform: translate3d(0, 18px, 0); pointer-events: none;
+            transition: opacity 0.72s var(--ease-flight), transform 0.82s var(--ease-flight);
         }
         .station-panel.is-active { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
 
-        /* Monumental Pure Opening Title — ONLY "Virtual Reality" on Cover Stage 0! */
+        /* Pure Cover Stage 0 — ONLY "VIRTUAL REALITY" in editorial serif */
         .pure-cover-title {
             position: absolute; inset: 0;
             display: flex; align-items: center;
             padding: clamp(1.6rem, 5.2vw, 5.2rem);
-            cursor: pointer;
+            cursor: pointer; outline: none;
             opacity: 1; transform: translate3d(0, 0, 0);
-            transition: opacity 0.75s var(--ease-flight), transform 0.85s var(--ease-flight);
+            transition: opacity 0.72s var(--ease-flight), transform 0.82s var(--ease-flight);
         }
         .pure-cover-title h1 {
-            font-family: var(--font-cinema);
-            font-weight: 600;
-            font-size: clamp(2.6rem, 5.8vw, 5.2rem);
-            line-height: 1.05;
-            letter-spacing: 0.1em;
-            text-transform: uppercase;
-            color: #FAF6EE;
-            text-shadow: 0 14px 48px rgba(0, 0, 0, 0.88), 0 0 42px rgba(232, 184, 109, 0.25);
+            font-family: var(--font-cinema); font-weight: 500;
+            font-size: clamp(2.8rem, 6.2vw, 5.4rem); line-height: 1.04;
+            letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-bright);
+            text-shadow: 0 14px 48px rgba(0, 0, 0, 0.9), 0 0 38px rgba(232, 184, 109, 0.22);
         }
-        .pure-cover-title h1 span { display: block; color: #F2C97D; }
-        .cover-revealed .pure-cover-title {
-            opacity: 0; transform: translate3d(0, -28px, 0); pointer-events: none;
-        }
+        .pure-cover-title h1 span { display: block; color: var(--gold); }
+        .cover-revealed .pure-cover-title { opacity: 0; transform: translate3d(0, -28px, 0); pointer-events: none; }
         .cover-details {
-            opacity: 0; transform: translate3d(0, 28px, 0); pointer-events: none;
-            transition: opacity 0.85s var(--ease-flight) 0.18s, transform 0.9s var(--ease-flight) 0.18s;
+            opacity: 0; transform: translate3d(0, 24px, 0); pointer-events: none;
+            transition: opacity 0.8s var(--ease-flight) 0.16s, transform 0.86s var(--ease-flight) 0.16s;
         }
-        .cover-revealed .cover-details {
-            opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto;
-        }
+        .cover-revealed .cover-details { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
 
         .story-col {
-            width: 100%; max-width: min(552px, 48vw);
+            width: 100%; max-width: min(555px, 49vw);
             display: flex; flex-direction: column; gap: clamp(0.48rem, 1.2vh, 0.92rem);
         }
         .center-col {
@@ -154,128 +151,139 @@
 
         .kicker {
             display: inline-flex; align-items: center; gap: 0.6rem;
-            font-family: var(--font-mono); font-size: clamp(0.67rem, 0.8vw, 0.76rem);
+            font-family: var(--font-mono); font-size: clamp(0.68rem, 0.82vw, 0.78rem);
             font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; color: var(--accent);
         }
         .kicker-bar { width: 24px; height: 1px; background: var(--accent); }
 
         .cinema-title {
-            font-family: var(--font-cinema); font-weight: 600;
-            font-size: clamp(1.75rem, 3.35vw, 3.05rem); line-height: 1.09;
+            font-family: var(--font-cinema); font-weight: 500;
+            font-size: clamp(1.8rem, 3.45vw, 3.15rem); line-height: 1.08;
             letter-spacing: 0.03em; color: var(--ink-bright);
-            text-shadow: 0 8px 36px rgba(0, 0, 0, 0.92);
+            text-shadow: 0 8px 34px rgba(0, 0, 0, 0.88);
         }
         .cinema-title em { font-style: normal; color: var(--accent); }
 
         .cinema-lead {
-            font-size: clamp(0.9rem, 1.12vw, 1.04rem); line-height: 1.54; color: var(--ink-soft);
-            text-shadow: 0 2px 18px rgba(0, 0, 0, 0.92);
+            font-size: clamp(0.92rem, 1.15vw, 1.06rem); line-height: 1.54; color: var(--ink-soft);
         }
-        .cinema-lead strong { color: var(--ink-bright); font-weight: 600; }
+        .cinema-lead strong { color: var(--ink-bright); }
 
         /* Pioneer Portraits (Station 03) */
-        .pioneer-strip { display: flex; flex-wrap: wrap; gap: 0.75rem; padding: 0.1rem 0; }
-        .pioneer-badge {
-            display: inline-flex; align-items: center; gap: 0.52rem;
-            padding: 0.28rem 0.68rem 0.28rem 0.3rem; border-radius: 999px;
-            background: rgba(10, 14, 24, 0.78); border: 1px solid rgba(232, 184, 109, 0.28);
-            backdrop-filter: blur(8px);
-        }
+        .pioneer-strip { display: flex; flex-wrap: wrap; gap: 0.95rem; padding: 0.1rem 0; }
+        .pioneer-badge { display: inline-flex; align-items: center; gap: 0.55rem; }
         .pioneer-badge img {
-            width: 38px; height: 38px; border-radius: 50%; object-fit: cover; object-position: center top;
-            border: 1px solid var(--hairline); filter: sepia(18%) contrast(1.06);
+            width: 42px; height: 42px; border-radius: 50%; object-fit: cover; object-position: center top;
+            border: 1px solid var(--hairline); filter: sepia(20%) contrast(1.06); background: #161412;
         }
-        .pioneer-name { display: block; font-size: 0.75rem; font-weight: 600; color: var(--ink-bright); line-height: 1.15; }
-        .pioneer-year { display: block; font-family: var(--font-mono); font-size: 0.62rem; color: var(--accent); }
+        .pioneer-badge:first-child img {
+            object-position: center 22%;
+            filter: invert(1) sepia(68%) saturate(1.5) brightness(0.88);
+            background: #0c101b;
+        }
+        .pioneer-name { display: block; font-size: 0.78rem; font-weight: 600; color: var(--ink-bright); }
+        .pioneer-year { display: block; font-family: var(--font-mono); font-size: 0.65rem; color: var(--accent); }
 
+        /* Editorial Hairline Beat List (NO dark SaaS rounded boxes!) */
         .beat-list { list-style: none; display: flex; flex-direction: column; }
         .beat-row {
-            display: grid; grid-template-columns: 98px 1fr; gap: 0.78rem; align-items: baseline;
-            padding: clamp(0.4rem, 0.92vh, 0.62rem) 0;
+            display: grid; grid-template-columns: 102px 1fr; gap: 0.8rem; align-items: baseline;
+            padding: clamp(0.42rem, 0.95vh, 0.65rem) 0;
             border-top: 1px solid var(--hairline-soft);
+            transition: background 0.22s ease, padding-left 0.22s ease, border-color 0.22s ease;
         }
         .beat-row:last-child { border-bottom: 1px solid var(--hairline-soft); }
+        .beat-row.is-interactive { cursor: pointer; background: transparent; border-left: 2px solid transparent; border-right: none; text-align: left; width: 100%; font-family: inherit; }
+        .beat-row.is-interactive:hover { background: rgba(250, 246, 238, 0.04); padding-left: 0.5rem; }
+        .beat-row.is-selected {
+            background: rgba(232, 184, 109, 0.09);
+            border-left: 2px solid var(--accent);
+            padding-left: 0.65rem;
+        }
         .beat-tag {
-            font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700;
+            font-family: var(--font-mono); font-size: 0.69rem; font-weight: 700;
             letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent);
         }
-        .beat-copy { font-size: clamp(0.83rem, 1vw, 0.94rem); line-height: 1.46; color: var(--ink-soft); text-shadow: 0 2px 12px rgba(0, 0, 0, 0.9); }
+        .beat-copy { font-size: clamp(0.84rem, 1.02vw, 0.95rem); line-height: 1.46; color: var(--ink-soft); }
         .beat-copy strong { color: var(--ink-bright); font-weight: 600; }
 
         .cinema-quote {
-            border-left: 2px solid var(--accent); padding: 0.38rem 0 0.38rem 0.9rem;
-            font-family: var(--font-cinema); font-size: clamp(0.88rem, 1.08vw, 1.02rem);
-            line-height: 1.46; color: var(--ink-bright); text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92);
+            border-left: 2px solid var(--accent); padding: 0.4rem 0 0.4rem 0.95rem;
+            font-family: var(--font-cinema); font-size: clamp(0.9rem, 1.12vw, 1.04rem);
+            line-height: 1.45; color: var(--ink-bright);
         }
 
-        /* Action Pills & Demo Feedback Readout */
-        .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.2rem; }
+        /* Live Interactive 3D Action Pills & Readout */
+        .action-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.65rem; margin-top: 0.18rem; }
         .cinema-btn {
-            min-height: 44px; padding: 0.56rem 1.24rem; border-radius: 999px;
-            border: 1px solid var(--accent); background: rgba(12, 16, 26, 0.72);
-            color: var(--ink-bright); font-family: var(--font-mono); font-size: 0.7rem;
+            min-height: 44px; padding: 0.6rem 1.3rem; border-radius: 999px;
+            border: 1px solid var(--accent); background: rgba(232, 184, 109, 0.16);
+            color: var(--ink-bright); font-family: var(--font-mono); font-size: 0.72rem;
             font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase;
             cursor: pointer; backdrop-filter: blur(8px); transition: all 0.24s var(--ease-flight);
         }
-        .cinema-btn:hover { background: rgba(232, 184, 109, 0.28); transform: translateY(-1px); }
+        .cinema-btn:hover { background: rgba(232, 184, 109, 0.32); transform: translateY(-1px); }
         .cinema-btn.primary { background: var(--accent); color: #050811; font-weight: 700; }
-        .cinema-btn.primary:hover { filter: brightness(1.08); }
 
         .demo-readout {
-            display: none; padding: 0.44rem 0.85rem; border-radius: 8px;
-            background: rgba(8, 16, 34, 0.88); border: 1px solid rgba(125, 211, 252, 0.45);
-            font-family: var(--font-mono); font-size: 0.73rem; color: #BAE6FD; letter-spacing: 0.04em;
+            display: none; padding: 0.42rem 0.85rem; border-radius: 8px;
+            background: rgba(8, 16, 34, 0.88); border: 1px solid rgba(96, 165, 250, 0.45);
+            font-family: var(--font-mono); font-size: 0.74rem; color: #BAE6FD;
+            letter-spacing: 0.04em; max-width: 100%;
         }
         .demo-readout.visible { display: inline-block; }
 
-        /* Symmetrical Pros vs Cons Clash Grid (Station 09 — keeps center scale 100% open!) */
+        /* Balance Split Clash Grid (Station 09 — open center runway for 3D Balance Scale!) */
         .clash-grid {
             width: 100%; max-width: min(1220px, 95vw); margin: 0 auto;
-            display: grid; grid-template-columns: minmax(260px, 340px) 1fr minmax(260px, 340px); align-items: center; gap: 1rem;
+            display: grid; grid-template-columns: minmax(250px, 340px) 1fr minmax(250px, 340px);
+            align-items: center; gap: 1rem;
         }
         .clash-card { padding: clamp(0.85rem, 1.5vw, 1.25rem); border-radius: 12px; backdrop-filter: blur(12px); }
-        .clash-card.pros { background: rgba(16, 12, 6, 0.80); border: 1px solid rgba(232, 184, 109, 0.42); }
-        .clash-card.cons { background: rgba(22, 8, 11, 0.80); border: 1px solid rgba(248, 113, 113, 0.42); }
+        .clash-card.pros { background: rgba(22, 17, 8, 0.78); border: 1px solid rgba(232, 184, 109, 0.38); }
+        .clash-card.cons { background: rgba(22, 9, 12, 0.78); border: 1px solid rgba(248, 113, 113, 0.38); }
         .clash-h {
-            font-family: var(--font-cinema); font-size: clamp(0.95rem, 1.2vw, 1.12rem);
-            letter-spacing: 0.14em; margin-bottom: 0.5rem; padding-bottom: 0.34rem;
+            font-family: var(--font-cinema); font-size: clamp(1rem, 1.25vw, 1.18rem);
+            letter-spacing: 0.14em; margin-bottom: 0.5rem; padding-bottom: 0.35rem;
             border-bottom: 1px solid currentColor;
         }
         .clash-card.pros .clash-h { color: #F5D08A; }
         .clash-card.cons .clash-h { color: #F87171; }
-        .clash-item { padding: 0.32rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
+        .clash-item { padding: 0.34rem 0; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
         .clash-item:last-child { border-bottom: none; }
-        .clash-item strong { display: block; font-size: clamp(0.8rem, 0.94vw, 0.89rem); color: var(--ink-bright); }
-        .clash-item span { font-size: clamp(0.72rem, 0.83vw, 0.79rem); color: var(--ink-soft); line-height: 1.35; }
+        .clash-item strong { display: block; font-size: clamp(0.82rem, 0.96vw, 0.91rem); color: var(--ink-bright); }
+        .clash-item span { font-size: clamp(0.73rem, 0.85vw, 0.81rem); color: var(--ink-soft); line-height: 1.36; }
 
         .credits-strip {
-            display: inline-flex; flex-wrap: wrap; gap: 0.55rem; padding: 0.48rem 0;
+            display: inline-flex; flex-wrap: wrap; gap: 0.55rem; padding: 0.5rem 0;
             border-top: 1px solid var(--hairline-soft); border-bottom: 1px solid var(--hairline-soft);
-            font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.08em; color: var(--gold);
+            font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.08em; color: var(--gold);
         }
         .editable-credit { padding: 0.1rem 0.25rem; border-radius: 4px; outline: none; }
-        .edit-mode .editable-credit { background: rgba(232, 184, 109, 0.22); box-shadow: 0 0 0 1px var(--gold); cursor: text; }
+        .edit-mode .editable-credit { background: rgba(232, 184, 109, 0.2); box-shadow: 0 0 0 1px var(--gold); cursor: text; }
 
         .finale-question {
-            font-family: var(--font-cinema); font-size: clamp(1.6rem, 3.3vw, 2.9rem);
-            letter-spacing: 0.14em; color: #F5D08A; text-shadow: 0 0 42px rgba(245, 208, 138, 0.45);
+            font-family: var(--font-cinema); font-size: clamp(1.55rem, 3.2vw, 2.75rem);
+            letter-spacing: 0.14em; color: #F5D08A; text-shadow: 0 0 40px rgba(245, 208, 138, 0.45);
         }
 
+        /* Floating 3D Orbit Hint Pill */
         .orbit-hint {
             position: fixed; right: clamp(1rem, 3vw, 2.6rem); bottom: calc(var(--bar-bot) + 14px);
             z-index: 25; display: inline-flex; align-items: center; gap: 0.45rem;
             padding: 0.34rem 0.78rem; border-radius: 999px;
-            background: rgba(5, 9, 18, 0.76); border: 1px solid rgba(232, 184, 109, 0.28);
+            background: rgba(5, 9, 18, 0.74); border: 1px solid rgba(232, 184, 109, 0.28);
             backdrop-filter: blur(8px); font-family: var(--font-mono); font-size: 0.64rem;
             letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-soft); pointer-events: none;
-            transition: opacity 0.3s ease;
+            transition: opacity 0.35s ease;
         }
         body.cover-pure-mode .orbit-hint { opacity: 0; }
         .orbit-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 10px var(--accent); }
 
+        /* Presenter Teleprompter Dock (Press T) */
         .teleprompter-dock {
             position: fixed; right: clamp(1rem, 3vw, 2.8rem); bottom: calc(var(--bar-bot) + 12px);
-            width: min(560px, calc(100vw - 2rem)); max-height: 46vh; overflow-y: auto; z-index: 48;
+            width: min(580px, calc(100vw - 2rem)); max-height: 46vh; overflow-y: auto; z-index: 48;
             padding: 1.05rem 1.25rem; border-radius: 12px;
             background: rgba(6, 9, 16, 0.96); border: 1px solid var(--hairline);
             box-shadow: 0 28px 70px rgba(0, 0, 0, 0.9);
@@ -285,44 +293,56 @@
         .teleprompter-dock.open { opacity: 1; pointer-events: auto; transform: translateY(0); }
         .tp-header {
             display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
-            padding-bottom: 0.52rem; margin-bottom: 0.62rem; border-bottom: 1px solid var(--hairline-soft);
-            font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.12em; color: var(--gold);
+            padding-bottom: 0.55rem; margin-bottom: 0.65rem; border-bottom: 1px solid var(--hairline-soft);
+            font-family: var(--font-mono); font-size: 0.69rem; letter-spacing: 0.12em; color: var(--gold);
         }
-        .tp-beats { list-style: none; display: flex; flex-direction: column; gap: 0.52rem; }
-        .tp-beats li { font-size: 0.9rem; line-height: 1.54; color: #F5F2EB; padding-left: 0.7rem; border-left: 2px solid var(--accent); }
-        .tp-cue { display: inline-block; font-family: var(--font-mono); font-size: 0.64rem; font-weight: 700; color: #050811; background: var(--gold); padding: 0.08rem 0.4rem; border-radius: 4px; margin-right: 0.42rem; }
-        .tp-footer { margin-top: 0.72rem; padding-top: 0.52rem; border-top: 1px solid var(--hairline-soft); display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; font-family: var(--font-mono); font-size: 0.66rem; color: var(--ink-muted); }
+        .tp-beats { list-style: none; display: flex; flex-direction: column; gap: 0.55rem; }
+        .tp-beats li {
+            font-size: 0.92rem; line-height: 1.56; color: #F5F2EB;
+            padding-left: 0.75rem; border-left: 2px solid var(--accent);
+        }
+        .tp-cue {
+            display: inline-block; font-family: var(--font-mono); font-size: 0.66rem; font-weight: 700;
+            color: #050811; background: var(--gold); padding: 0.08rem 0.42rem; border-radius: 4px;
+            margin-right: 0.45rem;
+        }
+        .tp-footer {
+            margin-top: 0.75rem; padding-top: 0.55rem; border-top: 1px solid var(--hairline-soft);
+            display: flex; align-items: center; justify-content: space-between; gap: 0.6rem;
+            font-family: var(--font-mono); font-size: 0.68rem; color: var(--ink-muted);
+        }
 
+        /* Bottom Bar Controls & 11-Station Flight Scrubber */
         .bar-left, .bar-right { display: flex; align-items: center; gap: 0.22rem; }
         .bar-btn {
             min-width: 36px; min-height: 36px; padding: 0 0.56rem;
             border: 1px solid transparent; border-radius: 999px; background: transparent;
-            color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.66rem;
+            color: var(--ink-soft); font-family: var(--font-mono); font-size: 0.67rem;
             letter-spacing: 0.08em; text-transform: uppercase; cursor: pointer;
             display: inline-flex; align-items: center; justify-content: center; white-space: nowrap;
             transition: all 0.2s ease;
         }
         .bar-btn:hover { color: var(--ink-bright); background: rgba(255, 255, 255, 0.08); }
         .bar-btn.is-active { background: var(--gold); color: #050811; font-weight: 700; }
-        .act-counter { color: var(--ink-bright); padding: 0 0.34rem; font-size: 0.72rem; white-space: nowrap; }
+        .act-counter { color: var(--ink-bright); padding: 0 0.32rem; font-size: 0.72rem; white-space: nowrap; }
 
         .film-scrubber { display: flex; align-items: center; gap: 4px; }
-        .scrub-frame { width: 22px; height: 28px; border: none; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-        .scrub-pip { width: 15px; height: 3px; border-radius: 2px; background: rgba(250, 246, 238, 0.22); transition: all 0.3s ease; }
+        .scrub-frame { width: 20px; height: 28px; border: none; background: transparent; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+        .scrub-pip { width: 14px; height: 3px; border-radius: 2px; background: rgba(250, 246, 238, 0.22); transition: all 0.3s ease; }
         .scrub-frame:hover .scrub-pip { background: rgba(250, 246, 238, 0.62); }
-        .scrub-frame.active .scrub-pip { height: 5px; background: var(--accent); box-shadow: 0 0 14px var(--accent); }
+        .scrub-frame.active .scrub-pip { height: 5px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 
         @media (max-width: 900px) {
-            .cinema-scrim { background: linear-gradient(to top, rgba(3, 5, 11, 0.94) 48%, rgba(3, 5, 11, 0.45) 72%, rgba(3, 5, 11, 0.12) 100%); }
+            .cinema-scrim { background: linear-gradient(to top, rgba(3, 5, 11, 0.94) 46%, rgba(3, 5, 11, 0.45) 70%, rgba(3, 5, 11, 0.1) 100%); }
             .pure-cover-title { align-items: flex-end; justify-content: center; text-align: center; padding-bottom: 4.5rem; }
             .station-panel { justify-content: flex-start; overflow-y: auto; padding: 0.9rem 1rem 1rem; }
             .story-col { max-width: 100%; gap: 0.42rem; margin-top: auto; }
             .center-col { margin: auto 0; }
-            .cinema-title { font-size: clamp(1.28rem, 5.4vw, 1.85rem); }
+            .cinema-title { font-size: clamp(1.3rem, 5.5vw, 1.9rem); }
             .cinema-lead { font-size: 0.78rem; line-height: 1.4; }
             .beat-row { grid-template-columns: 78px 1fr; padding: 0.32rem 0; }
             .beat-copy { font-size: 0.74rem; }
-            .pioneer-badge img { width: 30px; height: 30px; }
+            .pioneer-badge img { width: 32px; height: 32px; }
             .clash-grid { grid-template-columns: 1fr; gap: 0.45rem; }
             .clash-spacer { display: none; }
             .clash-card { padding: 0.55rem 0.75rem; }
@@ -335,7 +355,7 @@
     <canvas id="vr-world-canvas" aria-hidden="true"></canvas>
     <div class="cinema-scrim cover-pure" id="cinemaScrim" aria-hidden="true"></div>
 
-    <!-- Optional Live Dual-Eye Stereoscopic Lens Split Demo (Station 04) -->
+    <!-- Optional Dual-Eye Stereoscopic Lens Split Demo (Station 04) -->
     <div class="stereo-overlay" id="stereoOverlay" aria-hidden="true">
         <div class="stereo-eye left">
             <img src="./assets/world-03.png" alt="">
@@ -345,6 +365,7 @@
             <img src="./assets/world-03.png" alt="">
             <span class="stereo-badge">RIGHT EYE PERSPECTIVE (+32MM IPD)</span>
         </div>
+        <button class="cinema-btn primary stereo-exit-btn" id="stereoExitBtn" type="button">Exit Dual-Eye Demo (Return to 3D)</button>
     </div>
 
     <header class="letterbox-top">
@@ -357,7 +378,7 @@
 
     <div class="orbit-hint" id="orbitHint" aria-hidden="true">
         <span class="orbit-dot"></span>
-        <span id="orbitHintText">3D Parallax Depth · Move Mouse or Advance →</span>
+        <span>Live 3D Flight · Drag 360° to Inspect</span>
     </div>
 
     <aside class="teleprompter-dock" id="teleprompterDock" aria-label="Presenter Teleprompter" aria-hidden="true">
@@ -379,7 +400,7 @@
             <button class="bar-btn" id="nextBtn" type="button" aria-label="Next station">→</button>
             <button class="bar-btn" id="cueBtn" type="button" title="Presenter Cues (T)">Cue (T)</button>
             <button class="bar-btn" id="popoutBtn" type="button" title="Open 2nd-Screen Presenter Console (P)">Presenter ↗</button>
-            <button class="bar-btn" id="audioBtn" type="button" title="Toggle Cosmic Score &amp; FX (S)">Score: On</button>
+            <button class="bar-btn" id="audioBtn" type="button" title="Toggle Cosmic Score (S)">Score: On</button>
             <button class="bar-btn" id="editBtn" type="button" title="Edit Name/University (E)">Edit</button>
             <button class="bar-btn" id="fsBtn" type="button" title="Fullscreen (F)">⛶</button>
         </div>
@@ -410,7 +431,6 @@
         const tpNext = document.getElementById('tpNext');
         const tpClock = document.getElementById('tpClock');
         const orbitHint = document.getElementById('orbitHint');
-        const orbitHintText = document.getElementById('orbitHintText');
 
         // Soft Cosmic Web Audio Soundscape + Flight Swoop + Star Shimmer + Demo Ping
         class VRScore {
@@ -422,7 +442,7 @@
                     if (!AC) return false;
                     this.ctx = new AC();
                     this.master = this.ctx.createGain();
-                    this.master.gain.value = 0.16;
+                    this.master.gain.value = 0.14;
                     this.master.connect(this.ctx.destination);
                 }
                 if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
@@ -432,12 +452,12 @@
             startDrone() {
                 this.started = true;
                 const t = this.ctx.currentTime;
-                const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 185;
-                const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.085, t + 2.2);
+                const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
+                const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.08, t + 2.2);
                 lp.connect(g); g.connect(this.master);
                 [65.41, 98.0].forEach((f, i) => {
                     const o = this.ctx.createOscillator(); o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = f;
-                    const og = this.ctx.createGain(); og.gain.value = i === 0 ? 0.62 : 0.2;
+                    const og = this.ctx.createGain(); og.gain.value = i === 0 ? 0.6 : 0.2;
                     o.connect(og); og.connect(lp); o.start(t);
                 });
             }
@@ -446,14 +466,14 @@
                 const t = this.ctx.currentTime;
                 const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
                 lp.frequency.setValueAtTime(160, t);
-                lp.frequency.exponentialRampToValueAtTime(900, t + 0.55);
+                lp.frequency.exponentialRampToValueAtTime(840, t + 0.55);
                 lp.frequency.exponentialRampToValueAtTime(190, t + 1.5);
                 lp.connect(this.master);
                 (chord || [146.83, 220, 293.66]).forEach((f, idx) => {
                     const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
                     o.type = 'sine'; o.frequency.setValueAtTime(f, t);
                     g.gain.setValueAtTime(0.0001, t);
-                    g.gain.linearRampToValueAtTime(0.058 / (idx + 1), t + 0.32);
+                    g.gain.linearRampToValueAtTime(0.055 / (idx + 1), t + 0.35);
                     g.gain.exponentialRampToValueAtTime(0.0001, t + 1.55);
                     o.connect(g); g.connect(lp); o.start(t); o.stop(t + 1.6);
                 });
@@ -461,7 +481,7 @@
                     const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
                     o.type = 'sine'; o.frequency.setValueAtTime(f, t + 0.08 + i * 0.09);
                     g.gain.setValueAtTime(0.0001, t + 0.08 + i * 0.09);
-                    g.gain.linearRampToValueAtTime(0.032, t + 0.14 + i * 0.09);
+                    g.gain.linearRampToValueAtTime(0.03, t + 0.14 + i * 0.09);
                     g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72 + i * 0.09);
                     o.connect(g); g.connect(this.master); o.start(t + 0.08 + i * 0.09); o.stop(t + 0.78 + i * 0.09);
                 });
@@ -480,7 +500,7 @@
             }
             toggle() {
                 this.enabled = !this.enabled;
-                if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.enabled ? 0.16 : 0.0001, this.ctx.currentTime, 0.08);
+                if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.enabled ? 0.14 : 0.0001, this.ctx.currentTime, 0.08);
                 if (this.enabled) this.ensure();
                 return this.enabled;
             }
@@ -499,15 +519,13 @@
             panel.dataset.index = String(idx);
 
             if (st.layout === 'cover') {
-                // Stage 0 shows ONLY "Virtual Reality" over the crisp Mars astronaut image;
-                // Stage 1 reveals the Hook + Student Credits + Launch button smoothly in-place!
                 panel.innerHTML = `
-                    <div class="pure-cover-title" id="pureCoverTrigger" role="button" tabindex="0" aria-label="Virtual Reality — press to reveal introduction">
+                    <div class="pure-cover-title" id="pureCoverTrigger" role="button" tabindex="0" aria-label="Virtual Reality — click to begin">
                         <h1>Virtual <span>Reality</span></h1>
                     </div>
                     <div class="story-col cover-details">
                         <div class="kicker"><span class="kicker-bar"></span>${st.kicker}</div>
-                        <h2 class="cinema-title">${st.title}</h2>
+                        <h1 class="cinema-title">${st.title}</h1>
                         <p class="cinema-lead">${st.lead}</p>
                         <div class="credits-strip">
                             <span class="editable-credit" data-k="vr_cinema_name" contenteditable="false">${savedName}</span>
@@ -523,9 +541,9 @@
                 `;
             } else if (st.layout === 'clash') {
                 panel.innerHTML = `
-                    <div style="text-align:center;margin-bottom:clamp(0.7rem,1.6vh,1.1rem);">
+                    <div style="text-align:center;margin-bottom:clamp(0.55rem,1.4vh,1rem);">
                         <div class="kicker" style="justify-content:center;"><span class="kicker-bar"></span>${st.kicker}<span class="kicker-bar"></span></div>
-                        <h2 class="cinema-title" style="font-size:clamp(1.55rem,2.85vw,2.45rem);margin-top:0.25rem;">${st.title}</h2>
+                        <h2 class="cinema-title" style="font-size:clamp(1.55rem,2.9vw,2.5rem);margin-top:0.25rem;">${st.title}</h2>
                     </div>
                     <div class="clash-grid">
                         <div class="clash-card pros">
@@ -550,7 +568,7 @@
                             <span class="credit-mirror-name">${savedName}</span><span>·</span><span class="credit-mirror-uni">${savedUni}</span><span>·</span><span>2026</span>
                         </div>
                         <div class="action-row" style="justify-content:center;">
-                            <button class="cinema-btn primary" data-jump="0" type="button">↺ Replay VR Journey</button>
+                            <button class="cinema-btn primary" data-jump="0" type="button">↺ Fly VR Journey Again</button>
                         </div>
                     </div>
                 `;
@@ -570,9 +588,15 @@
                     `).join('') + `</div>`;
                 }
                 if (st.beats) {
-                    inner += `<ul class="beat-list">` + st.beats.map((b) => `
-                        <li class="beat-row"><span class="beat-tag">${b.tag}</span><span class="beat-copy">${b.copy}</span></li>
-                    `).join('') + `</ul>`;
+                    const isRealityFocus = (idx === 4);
+                    inner += `<ul class="beat-list">` + st.beats.map((b, bi) => {
+                        if (isRealityFocus) {
+                            return `<li><button type="button" class="beat-row is-interactive" data-orb="${bi + 1}" aria-label="Focus ${b.tag} 3D orb">
+                                <span class="beat-tag">${b.tag}</span><span class="beat-copy">${b.copy}</span>
+                            </button></li>`;
+                        }
+                        return `<li class="beat-row"><span class="beat-tag">${b.tag}</span><span class="beat-copy">${b.copy}</span></li>`;
+                    }).join('') + `</ul>`;
                 }
                 if (st.quote) {
                     inner += `<blockquote class="cinema-quote">${st.quote}</blockquote>`;
@@ -623,6 +647,12 @@
         let autoExplodeTimer = null;
         const startTime = Date.now();
 
+        function syncOrbRows(focusIdx) {
+            document.querySelectorAll('[data-orb]').forEach((el) => {
+                el.classList.toggle('is-selected', Number(el.dataset.orb) === focusIdx);
+            });
+        }
+
         function handleDemoResult(idx, res) {
             if (!res) return;
             const outEl = document.getElementById(`demoOut-${idx}`);
@@ -638,6 +668,9 @@
             if (typeof res === 'object' && res.telemetry) {
                 topTelemetry.textContent = res.telemetry;
             }
+            if (typeof res === 'object' && typeof res.focusIdx === 'number') {
+                syncOrbRows(res.focusIdx);
+            }
             score.playDemoPing();
         }
 
@@ -645,23 +678,19 @@
             handleDemoResult(current, res);
         });
 
-        function updateScrimAndHint() {
+        function updateScrimMode() {
             const st = STATIONS[current];
             cinemaScrim.classList.remove('cover-pure', 'center-mode', 'split-mode');
             document.body.classList.toggle('cover-pure-mode', current === 0 && !coverRevealed);
             if (current === 0 && !coverRevealed) cinemaScrim.classList.add('cover-pure');
             else if (st.layout === 'finale') cinemaScrim.classList.add('center-mode');
             else if (st.layout === 'clash') cinemaScrim.classList.add('split-mode');
-
-            if (current === 3) orbitHintText.textContent = 'Live 3D VR Headset · Drag 360° to Inspect';
-            else if (current === 2) orbitHintText.textContent = '1962–1987 Archive · Toggle Live 3D Model';
-            else orbitHintText.textContent = '3D Station Flight · Live Depth Parallax';
         }
 
         function setCoverReveal(revealed) {
             coverRevealed = Boolean(revealed);
             if (panelEls[0]) panelEls[0].classList.toggle('cover-revealed', coverRevealed);
-            updateScrimAndHint();
+            updateScrimMode();
             if (coverRevealed) score.playDemoPing();
         }
 
@@ -707,6 +736,8 @@
         function toggleStereo(force) {
             stereoOn = typeof force === 'boolean' ? force : !stereoOn;
             stereoOverlay.classList.toggle('open', stereoOn);
+            stereoOverlay.setAttribute('aria-hidden', String(!stereoOn));
+            document.body.classList.toggle('stereo-active', stereoOn);
             const btn = document.getElementById('stereoToggleBtn');
             if (btn) {
                 btn.classList.toggle('primary', stereoOn);
@@ -731,7 +762,7 @@
             topStationTag.textContent = `STATION ${st.num} — ${st.short}`;
             topTelemetry.textContent = st.telemetry;
             actCounter.textContent = `${st.num} / ${STATIONS.length}`;
-            updateScrimAndHint();
+            updateScrimMode();
 
             if (autoExplodeTimer) { clearTimeout(autoExplodeTimer); autoExplodeTimer = null; }
             if (current === 3 && world) {
@@ -740,7 +771,7 @@
                 if (dBtn) dBtn.textContent = '⚡ Explode 3D Layers';
                 autoExplodeTimer = setTimeout(() => {
                     if (current === 3) world.setExploded(true);
-                }, 1250);
+                }, 1200);
             }
 
             score.playFlightSwoop(st.chord);
@@ -748,7 +779,6 @@
             if (!fromSync) broadcast(current);
         }
 
-        // Pure cover click/Enter reveals the Hook & Credits smoothly
         const pureCoverTrigger = document.getElementById('pureCoverTrigger');
         if (pureCoverTrigger) {
             pureCoverTrigger.addEventListener('click', () => setCoverReveal(true));
@@ -771,8 +801,14 @@
                 if (world) world.triggerDemo(idx);
             });
         });
-        const stereoBtn = document.getElementById('stereoToggleBtn');
-        if (stereoBtn) stereoBtn.addEventListener('click', () => toggleStereo());
+        document.querySelectorAll('[data-orb]').forEach((b) => {
+            b.addEventListener('click', () => {
+                const targetOrb = Number(b.dataset.orb);
+                if (world) world.focusOrb(b.classList.contains('is-selected') ? 0 : targetOrb);
+            });
+        });
+        document.getElementById('stereoToggleBtn')?.addEventListener('click', () => toggleStereo());
+        document.getElementById('stereoExitBtn')?.addEventListener('click', () => toggleStereo(false));
 
         document.querySelectorAll('.editable-credit').forEach((el) => {
             el.addEventListener('input', () => {
@@ -870,7 +906,7 @@
             tpClock.textContent = `${mm}:${ss} / 07:00`;
         }, 500);
 
-        updateScrimAndHint();
+        updateScrimMode();
         updateTeleprompter(0);
         broadcast(0);
     })();

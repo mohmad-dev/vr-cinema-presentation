@@ -12,7 +12,7 @@ window.VR_STATIONS = [
     short: 'Prologue',
     img: './assets/world-00.png',
     telemetry: 'MARS ORBIT · IMMERSION 100%',
-    accent: '#E88B52',
+    accent: '#F09458',
     particleColor: '#F5B882',
     starColor: '#FFD29D',
     layout: 'cover',
@@ -33,7 +33,7 @@ window.VR_STATIONS = [
     short: 'What Is VR',
     img: './assets/world-01.png',
     telemetry: 'SPATIAL PORTAL · 360° DEPTH',
-    accent: '#E8B86D',
+    accent: '#F2C97D',
     particleColor: '#F5D08A',
     starColor: '#FFE4A3',
     layout: 'story',
@@ -77,10 +77,10 @@ window.VR_STATIONS = [
       { tag: '1968', copy: '<strong>The Sword of Damocles</strong> — Ivan Sutherland created the first VR headset in history.' },
       { tag: '1987', copy: '<strong>"Virtual Reality"</strong> — Jaron Lanier coined the term for the very first time.' }
     ],
-    demoAction: { label: 'Switch to Live 3D 1968 Damocles' },
+    demoAction: { label: 'Power On 1968 CRT Lenses' },
     cues: [
       { tag: '1962', text: '"The idea began in 1962 with scientist Morton Heilig, who created Sensorama—the first machine to simulate multi-sensory reality."' },
-      { tag: '1968', text: '"In 1968, Ivan Sutherland built the first VR headset in history, called The Sword of Damocles. Click [Switch to Live 3D 1968 Damocles] to rotate it live!"' },
+      { tag: '1968', text: '"In 1968, Ivan Sutherland built the first VR headset in history, called The Sword of Damocles. Click [Power On 1968 CRT Lenses] to light up the twin CRT wireframe displays!"' },
       { tag: '1987', text: '"And in 1987, Jaron Lanier officially coined the term Virtual Reality for the first time."' }
     ]
   },
@@ -119,7 +119,7 @@ window.VR_STATIONS = [
     short: 'VR · AR · MR',
     img: './assets/world-04.png',
     telemetry: 'SPECTRUM · VR / AR / MR',
-    accent: '#7DD3FC',
+    accent: '#60A5FA',
     particleColor: '#7DD3FC',
     starColor: '#E0F2FE',
     layout: 'story',
@@ -133,9 +133,9 @@ window.VR_STATIONS = [
       { tag: 'MR', copy: '<strong>Mixed Reality</strong> — Merges both worlds so digital objects physically interact with your room.' }
     ],
     quote: '“The first takes you to another world, the second adds to your world, and the third merges them together.”',
-    demoAction: { label: 'Highlight Orb: VR → AR → MR' },
+    demoAction: { label: 'Focus Orb: VR → AR → MR' },
     cues: [
-      { tag: 'COMPARE', text: 'Point across the 3 glass orbs on the right: "VR (bottom gold galaxy) puts you in a 100% digital world; AR (center blue hex) overlays digital elements onto your room; MR (top interlocking rings) merges both together."' },
+      { tag: 'COMPARE', text: 'Click the VR, AR, or MR cards to spotlight each live 3D orb: "VR (golden galaxy) puts you in a 100% digital world; AR (blue hex tiles) overlays your real room; MR (armillary rings) merges both together."' },
       { tag: 'PUNCHLINE', text: 'Deliver the summary slowly: "In short: the first takes you to another world, the second adds to your world, and the third merges them together."' }
     ]
   },
@@ -146,7 +146,7 @@ window.VR_STATIONS = [
     short: 'Human Mastery',
     img: './assets/world-05.png',
     telemetry: 'SIMULATION · ZERO RISK LAB',
-    accent: '#38D9C0',
+    accent: '#2DD4BF',
     particleColor: '#5EEAD4',
     starColor: '#99F6E4',
     layout: 'story',
@@ -186,7 +186,7 @@ window.VR_STATIONS = [
       { tag: 'CYBER SEC', copy: '<strong>Live Breach Training</strong> — Engineers counter simulated cyber attacks on company systems with confidence and zero stress.' },
       { tag: 'CINEMA', copy: '<strong>Immersive Entertainment</strong> — Live directly inside games and movies instead of merely watching them.' }
     ],
-    demoAction: { label: 'Trigger Radar Threat Sweep' },
+    demoAction: { label: 'Trigger Cyber Defense Drill' },
     cues: [
       { tag: 'ARMY', text: '"In the Army, VR trains soldiers on tactical plans and raids in realistic environments—improving performance and military readiness."' },
       { tag: 'CYBER', text: '"In Cyber Security, engineers rehearse countering live cyber attacks against their company’s network—building decisive confidence without fear or real damage."' },
@@ -227,7 +227,7 @@ window.VR_STATIONS = [
     short: 'Balance',
     img: './assets/world-08.png',
     telemetry: 'EVALUATION · PROMISE VS RISK',
-    accent: '#E8B86D',
+    accent: '#F2C97D',
     particleColor: '#F5D08A',
     starColor: '#FDE68A',
     layout: 'clash',

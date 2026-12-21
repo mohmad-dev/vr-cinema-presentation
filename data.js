@@ -294,6 +294,8 @@ window.VR_STATIONS = [
     title: 'THE BEGINNING OF A <em>NEW ERA</em>',
     lead: 'Virtual Reality is not just a game or a gadget—it unites <strong>machine intelligence</strong>, <strong>human imagination</strong>, and <strong>digital security</strong>. We are no longer predicting the future; we are building it with our own hands.',
     finaleQuestion: 'ARE WE READY TO LEAD IT?',
+    thankYou: 'THANK YOU FOR YOUR ATTENTION',
+    closingLine: 'Thank you for joining this journey beyond the screen.',
     cues: [
       { tag: 'CLOSING', text: 'Slow down your voice: "In the end, Virtual Reality is not just a game—it is the beginning of a new era combining machine intelligence, human imagination, and technology security."' },
       { tag: 'PAUSE 2s', text: '"We are no longer just talking about the future—we are making it with our own hands."' },

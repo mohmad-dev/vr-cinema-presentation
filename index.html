@@ -31,14 +31,44 @@
         }
         body.dragging-3d { cursor: grabbing !important; user-select: none; }
 
-        /* Continuous Full-Screen 60fps 3D Flight Universe Canvas */
+        /* GPU 3D-Parallax Cinema Backdrops (Cover Mars Astronaut + Station 09 Balance Scale) */
+        .cinema-backdrops {
+            position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none;
+            perspective: 1400px; background: var(--bg-void);
+        }
+        .cinema-backdrop {
+            position: absolute; inset: -3.5%;
+            opacity: 0; transform: scale(1.06) translate3d(0, 0, 0);
+            filter: blur(8px) brightness(0.86);
+            transition: opacity 0.95s var(--ease-flight), transform 1.15s var(--ease-flight), filter 0.95s var(--ease-flight);
+            will-change: opacity, transform, filter;
+        }
+        .cinema-backdrop.is-active {
+            opacity: 1; filter: blur(0px) brightness(1);
+        }
+        .cinema-backdrop.is-exiting {
+            opacity: 0; transform: scale(1.13) translate3d(0, 0, 0);
+            filter: blur(9px) brightness(0.76);
+        }
+        .cinema-backdrop img {
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            animation: slowBreath 24s ease-in-out infinite alternate;
+        }
+        #bgCover img { object-position: 62% center; }
+        #bgBalance img { object-position: center center; }
+        @keyframes slowBreath {
+            0% { transform: scale(1.0) translate3d(0, 0, 0); }
+            100% { transform: scale(1.055) translate3d(-0.8%, -0.4%, 0); }
+        }
+
+        /* Continuous Transparent 60fps 3D Flight Universe Canvas */
         #vr-world-canvas {
-            position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 1; display: block;
+            position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 2; display: block;
         }
 
         /* Soft Directional Scrim so Left Text is Razor-Sharp while 3D World Shines Vividly */
         .cinema-scrim {
-            position: fixed; inset: 0; z-index: 3; pointer-events: none;
+            position: fixed; inset: 0; z-index: 4; pointer-events: none;
             background: linear-gradient(90deg, rgba(3, 5, 11, 0.90) 0%, rgba(3, 5, 11, 0.68) 38%, rgba(3, 5, 11, 0.14) 60%, rgba(3, 5, 11, 0.0) 100%);
             transition: background 0.8s var(--ease-flight);
         }
@@ -51,7 +81,7 @@
             background: radial-gradient(ellipse 66% 62% at 50% 50%, rgba(3, 5, 11, 0.72) 0%, rgba(3, 5, 11, 0.18) 70%, rgba(3, 5, 11, 0.58) 100%);
         }
         .cinema-scrim.split-mode {
-            background: linear-gradient(90deg, rgba(3, 5, 11, 0.84) 0%, rgba(3, 5, 11, 0.04) 50%, rgba(3, 5, 11, 0.84) 100%);
+            background: linear-gradient(90deg, rgba(3, 5, 11, 0.82) 0%, rgba(3, 5, 11, 0.0) 42%, rgba(3, 5, 11, 0.0) 58%, rgba(3, 5, 11, 0.82) 100%);
         }
 
         /* Dual-Eye Stereoscopic Lens Split Demo (Station 04) */
@@ -115,6 +145,33 @@
             transition: opacity 0.72s var(--ease-flight), transform 0.82s var(--ease-flight);
         }
         .station-panel.is-active { opacity: 1; transform: translate3d(0, 0, 0); pointer-events: auto; }
+
+        /* Staggered Movie-Title Sequence Reveals */
+        .station-panel .kicker,
+        .station-panel .cinema-title,
+        .station-panel .cinema-lead,
+        .station-panel .pioneer-strip,
+        .station-panel .beat-list,
+        .station-panel .cinema-quote,
+        .station-panel .action-row,
+        .station-panel .credits-strip,
+        .station-panel .finale-question,
+        .station-panel .finale-thanks,
+        .station-panel .finale-closing {
+            opacity: 0; transform: translate3d(0, 14px, 0);
+            transition: opacity 0.65s var(--ease-flight), transform 0.75s var(--ease-flight);
+        }
+        .station-panel.is-active .kicker { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.04s; }
+        .station-panel.is-active .cinema-title { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.11s; }
+        .station-panel.is-active .cinema-lead { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.18s; }
+        .station-panel.is-active .pioneer-strip,
+        .station-panel.is-active .beat-list { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.24s; }
+        .station-panel.is-active .cinema-quote,
+        .station-panel.is-active .finale-question { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.30s; }
+        .station-panel.is-active .finale-thanks { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.34s; }
+        .station-panel.is-active .credits-strip,
+        .station-panel.is-active .finale-closing { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.36s; }
+        .station-panel.is-active .action-row { opacity: 1; transform: translate3d(0, 0, 0); transition-delay: 0.40s; }
 
         /* Pure Cover Stage 0 — ONLY "VIRTUAL REALITY" in editorial serif */
         .pure-cover-title {
@@ -233,10 +290,10 @@
         }
         .demo-readout.visible { display: inline-block; }
 
-        /* Balance Split Clash Grid (Station 09 — open center runway for 3D Balance Scale!) */
+        /* Balance Split Clash Grid (Station 09 — open center runway for photorealistic Balance Scale!) */
         .clash-grid {
             width: 100%; max-width: min(1220px, 95vw); margin: 0 auto;
-            display: grid; grid-template-columns: minmax(250px, 340px) 1fr minmax(250px, 340px);
+            display: grid; grid-template-columns: minmax(235px, 310px) 1fr minmax(235px, 310px);
             align-items: center; gap: 1rem;
         }
         .clash-card { padding: clamp(0.85rem, 1.5vw, 1.25rem); border-radius: 12px; backdrop-filter: blur(12px); }
@@ -263,8 +320,15 @@
         .edit-mode .editable-credit { background: rgba(232, 184, 109, 0.2); box-shadow: 0 0 0 1px var(--gold); cursor: text; }
 
         .finale-question {
-            font-family: var(--font-cinema); font-size: clamp(1.55rem, 3.2vw, 2.75rem);
+            font-family: var(--font-cinema); font-size: clamp(1.4rem, 2.8vw, 2.4rem);
             letter-spacing: 0.14em; color: #F5D08A; text-shadow: 0 0 40px rgba(245, 208, 138, 0.45);
+        }
+        .finale-thanks {
+            font-family: var(--font-cinema); font-size: clamp(1.25rem, 2.4vw, 2.15rem);
+            letter-spacing: 0.16em; color: #FAF6EE; text-shadow: 0 0 32px rgba(232, 184, 109, 0.45);
+        }
+        .finale-closing {
+            font-size: clamp(0.85rem, 1.05vw, 0.98rem); color: var(--ink-soft); letter-spacing: 0.03em;
         }
 
         /* Floating 3D Orbit Hint Pill */
@@ -333,6 +397,7 @@
         .scrub-frame.active .scrub-pip { height: 5px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 
         @media (max-width: 900px) {
+            #bgCover img { object-position: 68% center; }
             .cinema-scrim { background: linear-gradient(to top, rgba(3, 5, 11, 0.94) 46%, rgba(3, 5, 11, 0.45) 70%, rgba(3, 5, 11, 0.1) 100%); }
             .pure-cover-title { align-items: flex-end; justify-content: center; text-align: center; padding-bottom: 4.5rem; }
             .station-panel { justify-content: flex-start; overflow-y: auto; padding: 0.9rem 1rem 1rem; }
@@ -352,6 +417,14 @@
     </style>
 </head>
 <body class="cover-pure-mode">
+    <div class="cinema-backdrops" id="cinemaBackdrops" aria-hidden="true">
+        <div class="cinema-backdrop is-active" id="bgCover">
+            <img src="./assets/world-00.png" alt="">
+        </div>
+        <div class="cinema-backdrop" id="bgBalance">
+            <img src="./assets/world-08.png" alt="">
+        </div>
+    </div>
     <canvas id="vr-world-canvas" aria-hidden="true"></canvas>
     <div class="cinema-scrim cover-pure" id="cinemaScrim" aria-hidden="true"></div>
 
@@ -432,9 +505,9 @@
         const tpClock = document.getElementById('tpClock');
         const orbitHint = document.getElementById('orbitHint');
 
-        // Soft Cosmic Web Audio Soundscape + Flight Swoop + Star Shimmer + Demo Ping
+        // Hans-Zimmer-Grade Layered Web Audio Engine: Sub-Bass + Filtered Whoosh + Chord Swell + Star Shimmer
         class VRScore {
-            constructor() { this.enabled = true; this.ctx = null; this.master = null; this.started = false; }
+            constructor() { this.enabled = true; this.ctx = null; this.master = null; this.noiseBuf = null; this.started = false; }
             ensure() {
                 if (!this.enabled) return false;
                 if (!this.ctx) {
@@ -442,8 +515,19 @@
                     if (!AC) return false;
                     this.ctx = new AC();
                     this.master = this.ctx.createGain();
-                    this.master.gain.value = 0.14;
+                    this.master.gain.value = 0.20;
                     this.master.connect(this.ctx.destination);
+                    const len = this.ctx.sampleRate * 2;
+                    this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+                    const data = this.noiseBuf.getChannelData(0);
+                    let b0 = 0, b1 = 0, b2 = 0;
+                    for (let i = 0; i < len; i++) {
+                        const w = Math.random() * 2 - 1;
+                        b0 = 0.99765 * b0 + w * 0.099;
+                        b1 = 0.96300 * b1 + w * 0.296;
+                        b2 = 0.57000 * b2 + w * 1.052;
+                        data[i] = (b0 + b1 + b2 + w * 0.18) * 0.11;
+                    }
                 }
                 if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
                 if (!this.started && this.ctx.state === 'running') this.startDrone();
@@ -452,8 +536,8 @@
             startDrone() {
                 this.started = true;
                 const t = this.ctx.currentTime;
-                const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 180;
-                const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.08, t + 2.2);
+                const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 175;
+                const g = this.ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.085, t + 2.2);
                 lp.connect(g); g.connect(this.master);
                 [65.41, 98.0].forEach((f, i) => {
                     const o = this.ctx.createOscillator(); o.type = i === 0 ? 'sine' : 'triangle'; o.frequency.value = f;
@@ -461,51 +545,101 @@
                     o.connect(og); og.connect(lp); o.start(t);
                 });
             }
+            playCoverReveal() {
+                if (!this.ensure()) return;
+                const t = this.ctx.currentTime;
+                [146.83, 220, 293.66, 440].forEach((f, i) => {
+                    const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+                    o.type = i < 2 ? 'sine' : 'triangle';
+                    o.frequency.setValueAtTime(f, t + i * 0.04);
+                    g.gain.setValueAtTime(0.0001, t + i * 0.04);
+                    g.gain.linearRampToValueAtTime(0.055 / (i * 0.4 + 1), t + i * 0.04 + 0.12);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.45);
+                    o.connect(g); g.connect(this.master); o.start(t + i * 0.04); o.stop(t + 1.5);
+                });
+            }
             playFlightSwoop(chord) {
                 if (!this.ensure()) return;
                 const t = this.ctx.currentTime;
+
+                // 1. Filtered pink-noise air-whoosh
+                if (this.noiseBuf) {
+                    const src = this.ctx.createBufferSource(); src.buffer = this.noiseBuf;
+                    const bp = this.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 1.8;
+                    bp.frequency.setValueAtTime(140, t);
+                    bp.frequency.exponentialRampToValueAtTime(1150, t + 0.36);
+                    bp.frequency.exponentialRampToValueAtTime(220, t + 1.15);
+                    const ng = this.ctx.createGain();
+                    ng.gain.setValueAtTime(0.0001, t);
+                    ng.gain.linearRampToValueAtTime(0.18, t + 0.25);
+                    ng.gain.exponentialRampToValueAtTime(0.0001, t + 1.2);
+                    src.connect(bp); bp.connect(ng); ng.connect(this.master);
+                    src.start(t); src.stop(t + 1.25);
+                }
+
+                // 2. Warm sub-bass cinematic arrival drop (58Hz -> 41Hz)
+                const sub = this.ctx.createOscillator(); const subG = this.ctx.createGain();
+                sub.type = 'sine';
+                sub.frequency.setValueAtTime(58, t);
+                sub.frequency.exponentialRampToValueAtTime(41, t + 0.75);
+                subG.gain.setValueAtTime(0.0001, t);
+                subG.gain.linearRampToValueAtTime(0.14, t + 0.09);
+                subG.gain.exponentialRampToValueAtTime(0.0001, t + 1.0);
+                sub.connect(subG); subG.connect(this.master); sub.start(t); sub.stop(t + 1.05);
+
+                // 3. Lush detuned station chord swell
                 const lp = this.ctx.createBiquadFilter(); lp.type = 'lowpass';
-                lp.frequency.setValueAtTime(160, t);
-                lp.frequency.exponentialRampToValueAtTime(840, t + 0.55);
-                lp.frequency.exponentialRampToValueAtTime(190, t + 1.5);
+                lp.frequency.setValueAtTime(170, t);
+                lp.frequency.exponentialRampToValueAtTime(920, t + 0.55);
+                lp.frequency.exponentialRampToValueAtTime(210, t + 1.55);
                 lp.connect(this.master);
                 (chord || [146.83, 220, 293.66]).forEach((f, idx) => {
-                    const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
-                    o.type = 'sine'; o.frequency.setValueAtTime(f, t);
-                    g.gain.setValueAtTime(0.0001, t);
-                    g.gain.linearRampToValueAtTime(0.055 / (idx + 1), t + 0.35);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.55);
-                    o.connect(g); g.connect(lp); o.start(t); o.stop(t + 1.6);
+                    [-3, 3].forEach((det) => {
+                        const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
+                        o.type = idx === 0 ? 'triangle' : 'sine';
+                        o.frequency.setValueAtTime(f, t);
+                        o.detune.setValueAtTime(det, t);
+                        g.gain.setValueAtTime(0.0001, t);
+                        g.gain.linearRampToValueAtTime(0.036 / (idx + 1), t + 0.34);
+                        g.gain.exponentialRampToValueAtTime(0.0001, t + 1.6);
+                        o.connect(g); g.connect(lp); o.start(t); o.stop(t + 1.65);
+                    });
                 });
-                [880, 1318.5].forEach((f, i) => {
+
+                // 4. 3-note ascending star-arpeggio glint
+                [783.99, 1046.5, 1318.5].forEach((f, i) => {
                     const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
                     o.type = 'sine'; o.frequency.setValueAtTime(f, t + 0.08 + i * 0.09);
                     g.gain.setValueAtTime(0.0001, t + 0.08 + i * 0.09);
-                    g.gain.linearRampToValueAtTime(0.03, t + 0.14 + i * 0.09);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.72 + i * 0.09);
-                    o.connect(g); g.connect(this.master); o.start(t + 0.08 + i * 0.09); o.stop(t + 0.78 + i * 0.09);
+                    g.gain.linearRampToValueAtTime(0.028, t + 0.14 + i * 0.09);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.78 + i * 0.09);
+                    o.connect(g); g.connect(this.master); o.start(t + 0.08 + i * 0.09); o.stop(t + 0.85 + i * 0.09);
                 });
             }
             playDemoPing() {
                 if (!this.ensure()) return;
                 const t = this.ctx.currentTime;
-                [523.25, 783.99].forEach((f, i) => {
+                [523.25, 783.99, 1046.5].forEach((f, i) => {
                     const o = this.ctx.createOscillator(); const g = this.ctx.createGain();
-                    o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.06);
-                    g.gain.setValueAtTime(0.0001, t + i * 0.06);
-                    g.gain.linearRampToValueAtTime(0.08, t + i * 0.06 + 0.03);
-                    g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.06 + 0.45);
-                    o.connect(g); g.connect(this.master); o.start(t + i * 0.06); o.stop(t + i * 0.06 + 0.5);
+                    o.type = 'sine'; o.frequency.setValueAtTime(f, t + i * 0.055);
+                    g.gain.setValueAtTime(0.0001, t + i * 0.055);
+                    g.gain.linearRampToValueAtTime(0.07, t + i * 0.055 + 0.03);
+                    g.gain.exponentialRampToValueAtTime(0.0001, t + i * 0.055 + 0.5);
+                    o.connect(g); g.connect(this.master); o.start(t + i * 0.055); o.stop(t + i * 0.055 + 0.55);
                 });
             }
             toggle() {
                 this.enabled = !this.enabled;
-                if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.enabled ? 0.14 : 0.0001, this.ctx.currentTime, 0.08);
+                if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.enabled ? 0.20 : 0.0001, this.ctx.currentTime, 0.08);
                 if (this.enabled) this.ensure();
                 return this.enabled;
             }
         }
         const score = new VRScore();
+        const unlockAudio = () => score.ensure();
+        window.addEventListener('pointerdown', unlockAudio, { once: true, passive: true });
+        window.addEventListener('keydown', unlockAudio, { once: true, passive: true });
+        window.addEventListener('wheel', unlockAudio, { once: true, passive: true });
 
         const savedName = localStorage.getItem('vr_cinema_name') || 'Taha Ahmed Taha';
         const savedUni = localStorage.getItem('vr_cinema_uni') || 'Nahda University in Beni Suef';
@@ -567,6 +701,8 @@
                         <div class="credits-strip">
                             <span class="credit-mirror-name">${savedName}</span><span>·</span><span class="credit-mirror-uni">${savedUni}</span><span>·</span><span>2026</span>
                         </div>
+                        <div class="finale-thanks">${st.thankYou || 'THANK YOU FOR YOUR ATTENTION'}</div>
+                        <p class="finale-closing">${st.closingLine || 'Thank you for joining this journey beyond the screen.'}</p>
                         <div class="action-row" style="justify-content:center;">
                             <button class="cinema-btn primary" data-jump="0" type="button">↺ Fly VR Journey Again</button>
                         </div>
@@ -687,11 +823,44 @@
             else if (st.layout === 'clash') cinemaScrim.classList.add('split-mode');
         }
 
+        const bgCover = document.getElementById('bgCover');
+        const bgBalance = document.getElementById('bgBalance');
+
+        function updateBackdrops(nextIdx, prevIdx) {
+            [
+                { el: bgCover, idx: 0 },
+                { el: bgBalance, idx: 8 }
+            ].forEach(({ el, idx }) => {
+                if (!el) return;
+                el.classList.remove('is-active', 'is-exiting');
+                if (nextIdx === idx) el.classList.add('is-active');
+                else {
+                    el.style.transform = '';
+                    if (prevIdx === idx) el.classList.add('is-exiting');
+                }
+            });
+        }
+
+        // Smooth GPU 3D perspective parallax for full-bleed Cover & Balance photography
+        const bgMouse = { x: 0, y: 0, sx: 0, sy: 0 };
+        window.addEventListener('pointermove', (e) => {
+            bgMouse.x = (e.clientX / window.innerWidth) - 0.5;
+            bgMouse.y = (e.clientY / window.innerHeight) - 0.5;
+        }, { passive: true });
+        (function parallaxLoop() {
+            requestAnimationFrame(parallaxLoop);
+            bgMouse.sx += (bgMouse.x - bgMouse.sx) * 0.055;
+            bgMouse.sy += (bgMouse.y - bgMouse.sy) * 0.055;
+            const tf = `perspective(1400px) rotateX(${(-bgMouse.sy * 2.4).toFixed(3)}deg) rotateY(${(bgMouse.sx * 3.0).toFixed(3)}deg) translate3d(${(-bgMouse.sx * 22).toFixed(2)}px, ${(-bgMouse.sy * 14).toFixed(2)}px, 0) scale(1.06)`;
+            if (current === 0 && bgCover) bgCover.style.transform = tf;
+            else if (current === 8 && bgBalance) bgBalance.style.transform = tf;
+        })();
+
         function setCoverReveal(revealed) {
             coverRevealed = Boolean(revealed);
             if (panelEls[0]) panelEls[0].classList.toggle('cover-revealed', coverRevealed);
             updateScrimMode();
-            if (coverRevealed) score.playDemoPing();
+            if (coverRevealed) score.playCoverReveal();
         }
 
         function advanceStep() {
@@ -748,9 +917,11 @@
         function flyTo(nextIdx, fromSync = false) {
             const target = Math.max(0, Math.min(STATIONS.length - 1, nextIdx));
             if (target === current) return;
+            const prevIdx = current;
             current = target;
             const st = STATIONS[current];
 
+            updateBackdrops(current, prevIdx);
             if (current > 0 && !coverRevealed) setCoverReveal(true);
             if (stereoOn && current !== 3) toggleStereo(false);
             if (world) world.flyTo(current, st.starColor);

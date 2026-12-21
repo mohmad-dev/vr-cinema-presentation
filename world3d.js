@@ -384,14 +384,14 @@
   window.initVRWorld = function initVRWorld(canvas, stations, onDemoFeedback) {
     if (!window.THREE || !canvas) return null;
 
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setClearColor(0x000000, 0);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#03050b');
     scene.fog = new THREE.FogExp2('#03050b', 0.0225);
 
     const envTex = buildStudioEnvMap(renderer);
@@ -456,8 +456,8 @@
 
       const isCentered = (i === 8 || i === 10);
       starWaypoints.push(new THREE.Vector3(
-        cx + (i === 0 ? 1.8 : (isCentered ? 0 : 2.9)),
-        cy + (isCentered ? 3.25 : 3.15),
+        cx + (i === 0 ? 2.1 : (isCentered ? 0 : 2.9)),
+        cy + (i === 0 ? 3.05 : (isCentered ? 3.25 : 3.15)),
         cz + 0.65
       ));
     }
@@ -508,9 +508,11 @@
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(starPos, 3));
     starGeo.setAttribute('color', new THREE.BufferAttribute(starCol, 3));
-    scene.add(new THREE.Points(starGeo, new THREE.PointsMaterial({
+    const starFieldMat = new THREE.PointsMaterial({
       size: 0.24, map: bokehTex, vertexColors: true, transparent: true, opacity: 0.68, blending: THREE.AdditiveBlending, depthWrite: false
-    })));
+    });
+    const starField = new THREE.Points(starGeo, starFieldMat);
+    scene.add(starField);
 
     // =========================================================
     // 2. REFINED FLYING HERO STAR BEACON
@@ -565,56 +567,33 @@
       return spinner;
     }
 
-    // --- STATION 01: MARS ASTRONAUT 3D DEPTH-PARALLAX DIORAMA (EXACT world-00.png!) ---
+    // --- STATION 01: LIVE 3D MARS AMBER EMBER DUST OVER FULL-BLEED COVER ---
     {
       const anchor = new THREE.Group();
       anchor.position.copy(stationCenters[0]);
-      anchor.userData.isDiorama = true;
       scene.add(anchor);
       stationRoots[0] = anchor;
 
-      const marsGeo = new THREE.PlaneGeometry(21.4, 12.04, 48, 28);
-      const pos = marsGeo.attributes.position;
-      for (let i = 0; i < pos.count; i++) {
-        const u = pos.getX(i) / 10.7; // -1..1
-        const v = pos.getY(i) / 6.02; // -1..1
-        // Gentle IMAX dome curvature + subtle canyon depth relief
-        const domeZ = -0.32 * u * u - 0.14 * v * v;
-        const relief = (Math.sin(u * 3.1) * 0.12 - (v < -0.15 ? 0.35 * (v + 0.15) : 0));
-        pos.setZ(i, domeZ + relief);
-      }
-      marsGeo.computeVertexNormals();
-
-      const marsTex = setSRGB(texLoader.load(stations[0].img));
-      const marsMat = new THREE.MeshBasicMaterial({ map: marsTex, transparent: true, opacity: 1.0, depthWrite: true });
-      const marsMesh = new THREE.Mesh(marsGeo, marsMat);
-      marsMesh.position.set(0, 0, -1.05);
-      anchor.add(marsMesh);
-      coverPlanes[0] = { mesh: marsMesh, mat: marsMat };
-
-      // Midground & foreground Mars amber ember/dust layers (3D depth parallax!)
+      // Midground & foreground Mars amber ember/dust layers (live 3D depth parallax over #bgCover!)
       const dustMid = createCurveStream([
         new THREE.Vector3(-6.2, -2.6, 0.8),
         new THREE.Vector3(-0.6, -1.1, 1.3),
         new THREE.Vector3(5.6, -1.8, 0.6),
         new THREE.Vector3(2.4, 1.1, 0.3),
         new THREE.Vector3(-3.8, 0.6, 0.7)
-      ], 110, '#F5B882', bokehTex, 0.14, 0.54, 1.2, 0.036);
+      ], 110, '#F5B882', bokehTex, 0.14, 0.56, 1.2, 0.036);
 
       const dustFore = createCurveStream([
         new THREE.Vector3(6.5, -2.2, 2.4),
         new THREE.Vector3(1.5, -0.4, 2.8),
         new THREE.Vector3(-4.8, -1.6, 2.3),
         new THREE.Vector3(-1.2, 1.4, 2.1)
-      ], 65, '#FFD9A8', bokehTex, 0.18, 0.38, 1.4, -0.028);
+      ], 65, '#FFD9A8', bokehTex, 0.18, 0.40, 1.4, -0.028);
 
       anchor.add(dustMid.pts, dustFore.pts);
       stationUpdaters[0] = (t) => {
         dustMid.update(t);
         dustFore.update(t);
-        marsMesh.rotation.y = -mouse.sx * 0.085;
-        marsMesh.rotation.x = mouse.sy * 0.052;
-        marsMesh.scale.setScalar(1.0 + Math.sin(t * 0.32) * 0.012);
       };
     }
 
@@ -1247,75 +1226,24 @@
       };
     }
 
-    // --- STATION 09: CENTERED 3D ARCHITECTURAL GOLD BALANCE SCALE ---
+    // --- STATION 09: 3D GOLDEN CRYSTAL MOTES OVER PHOTOREALISTIC BALANCE SCALE ---
     {
-      const g = makeStationRoot(8, true);
-      const scale = new THREE.Group();
-      scale.scale.setScalar(0.78);
-      scale.position.y = -0.35;
+      const anchor = new THREE.Group();
+      anchor.position.copy(stationCenters[8]);
+      scene.add(anchor);
+      stationRoots[8] = anchor;
 
-      // Obsidian & gold fluted central monument pillar + base
-      const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.22, 3.6, 8), obsidianMat);
-      const collarTop = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.28, 8), goldMat); collarTop.position.y = 1.6;
-      const baseFoot = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.62, 0.32, 8), goldMat); baseFoot.position.y = -1.78;
-      const fulcrum = new THREE.Mesh(new THREE.SphereGeometry(0.22, 24, 24), goldMat); fulcrum.position.y = 1.48;
+      // Delicate 3D floating golden dust motes rising over the left-pan crystals of world-08.png
+      const crystalMotes = createCurveStream([
+        new THREE.Vector3(-3.0, -1.5, 0.8),
+        new THREE.Vector3(-1.6, -0.4, 1.1),
+        new THREE.Vector3(-2.6, 0.7, 0.7),
+        new THREE.Vector3(-1.3, -1.0, 0.9)
+      ], 68, '#FDE68A', bokehTex, 0.15, 0.62, 0.9, 0.042);
 
-      // Pivoting beveled gold crossbar + Left Crystal Pan (Pros) + Right Obsidian/Crimson Pan (Cons)
-      const beamPivot = new THREE.Group();
-      beamPivot.position.y = 1.48;
-      const beam = new THREE.Mesh(new THREE.BoxGeometry(3.85, 0.18, 0.22), goldMat);
-      const beamInlay = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.08, 0.24), obsidianMat);
-      beamPivot.add(beam, beamInlay);
-
-      function buildPan(xPos, isPros) {
-        const panGroup = new THREE.Group();
-        panGroup.position.set(xPos, 0, 0);
-        // 3 fine suspension rods down to saucer
-        for (let k = 0; k < 3; k++) {
-          const a = (k / 3) * Math.PI * 2;
-          const rod = new THREE.Mesh(
-            new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-              new THREE.Vector3(0, -0.05, 0),
-              new THREE.Vector3(Math.cos(a) * 0.62, -1.72, Math.sin(a) * 0.62)
-            ]), 4, 0.015, 6, false),
-            goldMat
-          );
-          panGroup.add(rod);
-        }
-        const saucer = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.56, 0.14, 32), goldMat);
-        saucer.position.y = -1.76;
-        panGroup.add(saucer);
-
-        if (isPros) {
-          // 5 glowing golden quartz crystal spires (Advantages!)
-          const cMat = new THREE.MeshPhysicalMaterial({ color: '#fde68a', emissive: '#d97706', emissiveIntensity: 0.72, roughness: 0.08, clearcoat: 1.0, transparent: true, opacity: 0.9 });
-          [[0, 0, 0.18, 0.88, 0], [-0.28, 0.12, 0.12, 0.56, 0.2], [0.26, -0.1, 0.13, 0.62, -0.22], [-0.14, -0.24, 0.11, 0.44, -0.16], [0.18, 0.22, 0.11, 0.48, 0.18]].forEach(([cx, cz, r, h, tilt]) => {
-            const spire = new THREE.Mesh(new THREE.ConeGeometry(r, h, 6), cMat);
-            spire.position.set(cx, -1.7 + h * 0.48, cz); spire.rotation.z = tilt; panGroup.add(spire);
-          });
-        } else {
-          // Obsidian monolith weights + crimson dodecahedrons (Disadvantages!)
-          const m1 = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.66, 0.32), obsidianMat); m1.position.set(-0.18, -1.36, -0.12);
-          const m2 = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.48, 0.28), obsidianMat); m2.position.set(0.22, -1.45, -0.14);
-          const r1 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.24, 0), new THREE.MeshPhysicalMaterial({ color: '#b91c1c', emissive: '#7f1d1d', emissiveIntensity: 0.5, metalness: 0.55, roughness: 0.24 })); r1.position.set(0.18, -1.48, 0.24);
-          const r2 = new THREE.Mesh(new THREE.DodecahedronGeometry(0.16, 0), new THREE.MeshPhysicalMaterial({ color: '#ef4444', emissive: '#991b1b', emissiveIntensity: 0.45, metalness: 0.5, roughness: 0.25 })); r2.position.set(-0.18, -1.55, 0.26);
-          panGroup.add(m1, m2, r1, r2);
-        }
-        return panGroup;
-      }
-
-      const leftPan = buildPan(-1.72, true);
-      const rightPan = buildPan(1.72, false);
-      beamPivot.add(leftPan, rightPan);
-      scale.add(pillar, collarTop, baseFoot, fulcrum, beamPivot);
-      g.add(scale);
-
+      anchor.add(crystalMotes.pts);
       stationUpdaters[8] = (t) => {
-        const tilt = Math.sin(t * 1.1) * 0.055;
-        beamPivot.rotation.z = tilt;
-        // Keep both suspended pans perfectly vertical under gravity!
-        leftPan.rotation.z = -tilt;
-        rightPan.rotation.z = -tilt;
+        crystalMotes.update(t);
       };
     }
 
@@ -1415,6 +1343,9 @@
     let currentStation = 0;
     let flightT = 0.0;
     let targetFlightT = 0.0;
+    let warpBoost = 0.0;
+    let arrivalPulse = 0.0;
+    let wasFlying = false;
     let prevCamX = camWaypoints[0].x;
     let bankRoll = 0;
     let autoSpinY = 0;
@@ -1468,6 +1399,27 @@
       flightT += deltaT * 0.085;
       const clampedT = Math.max(0, Math.min(1, flightT));
 
+      // Dynamic camera FOV warp + arrival bloom + starfield streak!
+      warpBoost *= 0.93;
+      arrivalPulse *= 0.91;
+      if (Math.abs(deltaT) > 0.012) {
+        wasFlying = true;
+      } else if (wasFlying && Math.abs(deltaT) < 0.008) {
+        wasFlying = false;
+        arrivalPulse = 1.0;
+      }
+      const desiredFov = Math.max(46, Math.min(52.5, 46 + Math.abs(deltaT) * 28 + warpBoost * 2.2));
+      if (Math.abs(camera.fov - desiredFov) > 0.02) {
+        camera.fov = desiredFov;
+        camera.updateProjectionMatrix();
+      } else if (camera.fov !== 46 && desiredFov <= 46.02) {
+        camera.fov = 46;
+        camera.updateProjectionMatrix();
+      }
+
+      starFieldMat.size = 0.24 + warpBoost * 0.14 + Math.min(0.18, Math.abs(deltaT) * 1.4);
+      starField.position.z = warpBoost * 1.25;
+
       camCurve.getPointAt(clampedT, tmpCam);
       lookCurve.getPointAt(clampedT, tmpLook);
 
@@ -1498,7 +1450,7 @@
       starFlare.material.color.lerp(targetStarColor, 0.06);
       starRingA.rotation.x = t * 1.5; starRingA.rotation.y = t * 0.9;
       starRingB.rotation.z = -t * 1.85; starCore.rotation.y = t * 1.6;
-      const pulseS = 1.95 + Math.sin(t * 3.0) * 0.22 + Math.min(0.65, Math.abs(deltaT) * 6);
+      const pulseS = 1.95 + Math.sin(t * 3.0) * 0.22 + Math.min(0.65, Math.abs(deltaT) * 6) + arrivalPulse * 0.55;
       starFlare.scale.set(pulseS, pulseS, 1);
 
       for (let i = TRAIL_N - 1; i > 0; i--) {
@@ -1514,12 +1466,8 @@
       for (let i = 0; i < NUM_STATIONS; i++) {
         const dist = Math.abs(i - activeFloat);
         const anchor = stationRoots[i];
-        anchor.visible = dist < 1.18;
+        anchor.visible = dist < 0.72;
         if (!anchor.visible) continue;
-
-        if (i === 0 && coverPlanes[0]) {
-          coverPlanes[0].mat.opacity = Math.max(0, Math.min(1, 1.0 - Math.max(0, dist - 0.18) * 1.25));
-        }
 
         const spinner = stationSpinners[i];
         if (spinner) {
@@ -1550,7 +1498,12 @@
 
     return {
       flyTo(stationIdx, starColorHex) {
-        currentStation = Math.max(0, Math.min(NUM_STATIONS - 1, stationIdx));
+        const nextIdx = Math.max(0, Math.min(NUM_STATIONS - 1, stationIdx));
+        if (nextIdx !== currentStation) {
+          warpBoost = 1.0;
+          wasFlying = true;
+        }
+        currentStation = nextIdx;
         targetFlightT = currentStation / (NUM_STATIONS - 1);
         dragTargetX = 0; dragTargetY = 0;
         if (starColorHex) targetStarColor.set(starColorHex);

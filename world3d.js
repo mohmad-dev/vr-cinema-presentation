@@ -398,6 +398,7 @@
     if (envTex) scene.environment = envTex;
 
     const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 300);
+    scene.add(camera);
 
     // Pre-build reusable textures
     const bokehTex = createBokehTexture();
@@ -545,6 +546,26 @@
     }
     const trailHistory = Array.from({ length: TRAIL_N }, () => starWaypoints[0].clone());
 
+    // Golden-amber camera-attached portal dive tunnel rings (01 -> 02 cinematic dive)
+    const portalTunnel = new THREE.Group();
+    portalTunnel.visible = false;
+    const portalRings = [];
+    const PORTAL_RING_COUNT = 8;
+    for (let i = 0; i < PORTAL_RING_COUNT; i++) {
+      const rMat = new THREE.MeshBasicMaterial({
+        color: i % 2 === 0 ? '#fde68a' : '#f59e0b',
+        transparent: true,
+        opacity: 0,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false
+      });
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(2.45, 0.028, 12, 72), rMat);
+      ring.position.z = -3.0 - i * 2.25;
+      portalTunnel.add(ring);
+      portalRings.push(ring);
+    }
+    camera.add(portalTunnel);
+
     // =========================================================
     // 3. BUILD ALL 11 STORY-MATCHED STUDIO-LIT 3D EXHIBITS
     // =========================================================
@@ -597,63 +618,88 @@
       };
     }
 
-    // --- STATION 02: INTERDIMENSIONAL 3D VR PORTAL GATEWAY ---
+    // --- STATION 02: INTERDIMENSIONAL GOLDEN PORTAL VORTEX OVER FULL-BLEED #bgPortal ---
     {
-      const g = makeStationRoot(1);
-      // Soft atmospheric depth backing from world-01.png (low opacity behind true 3D portal!)
-      const bgPlane = new THREE.Mesh(
-        new THREE.PlaneGeometry(16, 9),
-        new THREE.MeshBasicMaterial({ map: setSRGB(texLoader.load(stations[1].img)), alphaMap: featherMask, transparent: true, opacity: 0.22, depthWrite: false })
-      );
-      bgPlane.position.set(-0.3, 0, -2.4);
-      stationRoots[1].add(bgPlane);
+      const anchor = new THREE.Group();
+      anchor.position.copy(stationCenters[1]);
+      scene.add(anchor);
+      stationRoots[1] = anchor;
 
-      const portal = new THREE.Group();
-      portal.position.y = -0.1;
-      const archOuter = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.16, 24, 96), obsidianMat);
-      const archGold = new THREE.Mesh(new THREE.TorusGeometry(2.22, 0.042, 18, 96), goldMat);
-      const archVortex = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.036, 18, 96), amberGlowMat);
-      const portalGlass = new THREE.Mesh(new THREE.CircleGeometry(1.85, 64), sapphireGlassMat);
+      const vortexGroup = new THREE.Group();
+      vortexGroup.position.set(4.45, -0.10, 0.35);
 
-      const depthRings = [];
-      for (let i = 0; i < 5; i++) {
-        const dr = new THREE.Mesh(new THREE.TorusGeometry(1.5 - i * 0.24, 0.018, 12, 64), i % 2 === 0 ? amberGlowMat : cyanGlowMat);
-        dr.position.z = -0.45 * i - 0.12;
-        portal.add(dr);
-        depthRings.push(dr);
-      }
+      const portalVortexRings = [];
+      const ringSpecs = [
+        { r: 3.15, tube: 0.018, color: '#fde68a', opacity: 0.46, rotY: 0.14 },
+        { r: 2.68, tube: 0.014, color: '#f59e0b', opacity: 0.38, rotY: -0.18 },
+        { r: 2.18, tube: 0.011, color: '#fbbf24', opacity: 0.32, rotY: 0.12 },
+        { r: 1.65, tube: 0.008, color: '#fef3c7', opacity: 0.24, rotY: -0.14 }
+      ];
+      ringSpecs.forEach((spec, i) => {
+        const ring = new THREE.Mesh(
+          new THREE.TorusGeometry(spec.r, spec.tube, 12, 96),
+          new THREE.MeshBasicMaterial({
+            color: spec.color,
+            transparent: true,
+            opacity: spec.opacity,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false
+          })
+        );
+        ring.rotation.y = spec.rotY;
+        ring.position.z = -i * 0.18;
+        vortexGroup.add(ring);
+        portalVortexRings.push(ring);
+      });
 
-      const ped = new THREE.Mesh(new THREE.CylinderGeometry(1.85, 2.22, 0.24, 48), obsidianMat);
-      ped.position.y = -2.18;
-      const pedTrim = new THREE.Mesh(new THREE.TorusGeometry(1.88, 0.026, 12, 64), goldMat);
-      pedTrim.rotation.x = Math.PI / 2; pedTrim.position.y = -2.06;
-
-      const shards = [];
-      for (let i = 0; i < 6; i++) {
-        const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.14, 0), i % 2 === 0 ? goldMat : cyanGlowMat);
-        portal.add(sh); shards.push(sh);
-      }
-
-      const coreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: bokehTex, color: '#fde68a', transparent: true, opacity: 0.48, blending: THREE.AdditiveBlending, depthWrite: false
+      const portalCoreGlow = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: bokehTex, color: '#fde68a', transparent: true, opacity: 0.36, blending: THREE.AdditiveBlending, depthWrite: false
       }));
-      coreGlow.scale.set(3.8, 3.8, 1);
+      portalCoreGlow.scale.set(3.2, 3.2, 1);
+      vortexGroup.add(portalCoreGlow);
 
-      portal.add(archOuter, archGold, archVortex, portalGlass, ped, pedTrim, coreGlow);
-      g.add(portal);
+      // 120 outward radial golden embers streaming gently from the portal doorway
+      const EMBER_COUNT = 120;
+      const emberPos = new Float32Array(EMBER_COUNT * 3);
+      const emberSeeds = Array.from({ length: EMBER_COUNT }, () => ({
+        angle: Math.random() * Math.PI * 2,
+        phase: Math.random(),
+        radiusMin: 0.35 + Math.random() * 0.55,
+        radiusMax: 2.3 + Math.random() * 2.2,
+        speed: 0.14 + Math.random() * 0.16,
+        zSpeed: 1.4 + Math.random() * 1.4
+      }));
+      const emberGeo = new THREE.BufferGeometry();
+      emberGeo.setAttribute('position', new THREE.BufferAttribute(emberPos, 3));
+      const emberPts = new THREE.Points(emberGeo, new THREE.PointsMaterial({
+        color: '#fde68a', map: bokehTex, size: 0.14,
+        transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      vortexGroup.add(emberPts);
+      anchor.add(vortexGroup);
 
       stationUpdaters[1] = (t) => {
-        archGold.rotation.z = t * 0.18;
-        archVortex.rotation.z = -t * 0.26;
-        depthRings.forEach((dr, i) => {
-          dr.position.z = -((t * 0.78 + i * 0.46) % 2.3) - 0.12;
-          dr.scale.setScalar(Math.max(0.26, 1.0 - Math.abs(dr.position.z) * 0.28));
+        const mobile = window.innerWidth <= 900;
+        vortexGroup.position.set(mobile ? 0.18 : 4.45, mobile ? 1.05 : -0.10, 0.35);
+        vortexGroup.scale.setScalar(mobile ? 0.58 : 1.0);
+        portalVortexRings.forEach((r, i) => {
+          r.rotation.z = t * (i % 2 === 0 ? 0.28 : -0.34) + i * 0.7;
+          const s = 1.0 + Math.sin(t * 1.6 + i * 0.9) * 0.035;
+          r.scale.setScalar(s);
         });
-        shards.forEach((sh, i) => {
-          const a = t * 0.52 + (i / 6) * Math.PI * 2;
-          sh.position.set(Math.cos(a) * 2.52, Math.sin(a * 1.4) * 1.2, Math.sin(a) * 1.3);
-          sh.rotation.set(t + i, t * 0.8, 0);
-        });
+        portalCoreGlow.scale.setScalar(3.0 + Math.sin(t * 2.1) * 0.28);
+
+        const arr = emberGeo.attributes.position.array;
+        for (let i = 0; i < EMBER_COUNT; i++) {
+          const sd = emberSeeds[i];
+          const p = (sd.phase + t * sd.speed) % 1;
+          const rad = sd.radiusMin + p * (sd.radiusMax - sd.radiusMin);
+          const ang = sd.angle + p * 0.65;
+          arr[i * 3] = Math.cos(ang) * rad;
+          arr[i * 3 + 1] = Math.sin(ang) * rad * 1.08;
+          arr[i * 3 + 2] = p * sd.zSpeed - 0.35;
+        }
+        emberGeo.attributes.position.needsUpdate = true;
       };
     }
 
@@ -1001,57 +1047,73 @@
       };
     }
 
-    // --- STATION 06: 3D ANATOMICAL HEART + MAYAN PYRAMID + AEROSPACE SHUTTLE ---
+    // --- STATION 06: 3D HOLOGRAPHIC SURGICAL TELEMETRY & MOTES OVER FULL-BLEED #bgMastery ---
     {
-      const g = makeStationRoot(5);
-      // 1. MEDICINE — Translucent Glowing Cyan 3D Anatomical Heart
-      const heartGroup = new THREE.Group();
-      heartGroup.position.set(0.55, -0.08, 0.2);
-      const heartMat = new THREE.MeshPhysicalMaterial({ color: '#38bdf8', emissive: '#0891b2', emissiveIntensity: 0.72, metalness: 0.15, roughness: 0.14, clearcoat: 1.0, transparent: true, opacity: 0.74 });
-      const lVentricle = new THREE.Mesh(new THREE.SphereGeometry(0.66, 32, 32), heartMat); lVentricle.scale.set(0.84, 1.32, 0.86); lVentricle.position.set(-0.24, -0.18, 0); lVentricle.rotation.z = 0.24;
-      const rVentricle = new THREE.Mesh(new THREE.SphereGeometry(0.54, 32, 32), heartMat); rVentricle.scale.set(0.88, 1.15, 0.84); rVentricle.position.set(0.28, -0.05, 0.1); rVentricle.rotation.z = -0.22;
-      const atriumL = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 24), heartMat); atriumL.position.set(-0.32, 0.56, -0.05);
-      const atriumR = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 24), heartMat); atriumR.position.set(0.30, 0.58, 0.04);
-      const aorta = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
-        new THREE.Vector3(0.02, 0.48, 0.02), new THREE.Vector3(-0.08, 1.16, 0.06),
-        new THREE.Vector3(0.34, 1.18, -0.12), new THREE.Vector3(0.46, 0.62, -0.22)
-      ]), 24, 0.13, 14, false), heartMat);
-      const vena = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.72, 16), heartMat); vena.position.set(-0.46, 0.92, -0.1); vena.rotation.z = 0.15;
-      const pulseCore = new THREE.Sprite(new THREE.SpriteMaterial({ map: bokehTex, color: '#fde68a', transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false }));
-      pulseCore.scale.set(1.6, 1.6, 1); pulseCore.position.set(0, 0.05, 0.25);
-      heartGroup.add(lVentricle, rVentricle, atriumL, atriumR, aorta, vena, pulseCore);
+      const anchor = new THREE.Group();
+      anchor.position.copy(stationCenters[5]);
+      scene.add(anchor);
+      stationRoots[5] = anchor;
 
-      // Surgical HUD Reticle Rings around the heart
-      const retOuter = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.015, 12, 80), tealGlowMat); retOuter.position.copy(heartGroup.position);
-      const retInner = new THREE.Mesh(new THREE.TorusGeometry(1.16, 0.01, 12, 72), goldMat); retInner.position.copy(heartGroup.position); retInner.rotation.y = 0.35;
+      // Aligned over the glowing surgical heart in ./assets/world-05.png
+      const reticleGroup = new THREE.Group();
+      reticleGroup.position.set(4.58, -0.18, 0.45);
 
-      // 2. EDUCATION — Floating Obsidian & Brushed-Gold Stepped Mayan Pyramid Hologram!
-      const pyramid = new THREE.Group();
-      pyramid.position.set(-1.75, 0.25, -0.85);
-      for (let tier = 0; tier < 5; tier++) {
-        const w = 1.42 - tier * 0.23;
-        const stone = new THREE.Mesh(new THREE.BoxGeometry(w, 0.145, w), obsidianMat);
-        stone.position.y = tier * 0.18;
-        const goldRim = new THREE.Mesh(new THREE.BoxGeometry(w + 0.04, 0.032, w + 0.04), goldMat);
-        goldRim.position.y = tier * 0.18 + 0.075;
-        pyramid.add(stone, goldRim);
-      }
-      const temple = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.28), amberGlowMat); temple.position.y = 1.0; pyramid.add(temple);
+      const retCyanMat = new THREE.MeshBasicMaterial({
+        color: '#2dd4bf', transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const retGoldMat = new THREE.MeshBasicMaterial({
+        color: '#f5d08a', transparent: true, opacity: 0.64, blending: THREE.AdditiveBlending, depthWrite: false
+      });
+      const retOuter = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.015, 12, 96), retCyanMat);
+      const retInner = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.011, 12, 84), retGoldMat);
+      retInner.rotation.y = 0.28;
+      const retDash = new THREE.Mesh(new THREE.RingGeometry(1.68, 1.71, 64, 1, 0, Math.PI * 0.35), retCyanMat);
+      const retDash2 = new THREE.Mesh(new THREE.RingGeometry(1.68, 1.71, 64, 1, Math.PI, Math.PI * 0.35), retCyanMat);
 
-      // 3. TRAINING — Wide Inclined Aerospace Orbital Ring + Miniature Spacecraft Shuttle!
-      const orbitRig = new THREE.Group();
-      orbitRig.rotation.set(0.82, -0.25, -0.24);
-      const trackOuter = new THREE.Mesh(new THREE.TorusGeometry(2.58, 0.055, 16, 100), obsidianMat);
-      const trackGold = new THREE.Mesh(new THREE.TorusGeometry(2.65, 0.018, 12, 100), goldMat);
-      const shuttlePivot = new THREE.Group();
-      const shuttleBody = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.48, 12), titaniumMat); shuttleBody.rotation.x = Math.PI / 2;
-      const shuttleGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: bokehTex, color: '#fde68a', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false }));
-      shuttleGlow.scale.set(0.65, 0.65, 1); shuttleGlow.position.z = -0.26;
-      const shuttle = new THREE.Group(); shuttle.add(shuttleBody, shuttleGlow); shuttle.position.set(2.58, 0, 0);
-      shuttlePivot.add(shuttle);
-      orbitRig.add(trackOuter, trackGold, shuttlePivot);
+      const heartPulseHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: bokehTex, color: '#38bdf8', transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      heartPulseHalo.scale.set(2.3, 2.3, 1);
 
-      g.add(heartGroup, retOuter, retInner, pyramid, orbitRig);
+      const vitalLabel = createLabelSprite('72 BPM · LIVE', '#2dd4bf');
+      vitalLabel.position.set(0, -1.92, 0.15);
+      vitalLabel.scale.set(1.06, 0.36, 1);
+
+      reticleGroup.add(retOuter, retInner, retDash, retDash2, heartPulseHalo, vitalLabel);
+
+      // Orbiting golden shuttle spark aligned along aerospace flight ring in world-05.png
+      const shuttleRig = new THREE.Group();
+      shuttleRig.position.set(4.32, -0.58, -0.15);
+      shuttleRig.rotation.set(0.76, -0.22, -0.22);
+      const flightGuide = new THREE.Mesh(
+        new THREE.TorusGeometry(2.48, 0.009, 10, 96),
+        new THREE.MeshBasicMaterial({ color: '#fde68a', transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })
+      );
+      const sparkNode = new THREE.Group();
+      const sparkCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), amberGlowMat);
+      const sparkHalo = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: starFlareTex, color: '#fde68a', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      sparkHalo.scale.set(0.88, 0.88, 1);
+      sparkNode.add(sparkCore, sparkHalo);
+      shuttleRig.add(flightGuide, sparkNode);
+
+      // 85 bioluminescent teal & gold lab motes drifting across the holographic lab field
+      const labMotesTeal = createCurveStream([
+        new THREE.Vector3(0.4, -1.9, 0.6),
+        new THREE.Vector3(2.8, 0.8, 0.9),
+        new THREE.Vector3(5.6, -0.6, 0.5),
+        new THREE.Vector3(3.4, -2.1, 0.7)
+      ], 52, '#2dd4bf', bokehTex, 0.12, 0.64, 1.3, 0.042);
+
+      const labMotesGold = createCurveStream([
+        new THREE.Vector3(-1.8, -1.2, 0.8),
+        new THREE.Vector3(1.6, 1.3, 1.1),
+        new THREE.Vector3(4.9, 1.1, 0.6),
+        new THREE.Vector3(2.2, -1.8, 0.9)
+      ], 33, '#fde68a', bokehTex, 0.13, 0.58, 1.2, -0.036);
+
+      anchor.add(reticleGroup, shuttleRig, labMotesTeal.pts, labMotesGold.pts);
 
       let pulseBoost = false;
       demoTriggers[5] = () => {
@@ -1064,13 +1126,28 @@
       };
 
       stationUpdaters[5] = (t) => {
+        const mobile = window.innerWidth <= 900;
+        reticleGroup.position.set(mobile ? 0.38 : 4.58, mobile ? 0.88 : -0.18, 0.45);
+        reticleGroup.scale.setScalar(mobile ? 0.70 : 1.0);
+        shuttleRig.position.set(mobile ? 0.25 : 4.32, mobile ? 0.60 : -0.58, -0.15);
+        shuttleRig.scale.setScalar(mobile ? 0.68 : 1.0);
+
         const beat = Math.pow(Math.max(0, Math.sin(t * (pulseBoost ? 4.2 : 2.6))), 6);
-        heartGroup.scale.setScalar(1.0 + beat * (pulseBoost ? 0.14 : 0.065));
-        pulseCore.scale.setScalar(1.5 + beat * 0.9);
-        retOuter.rotation.z = t * 0.25; retInner.rotation.z = -t * 0.38;
-        pyramid.rotation.y = t * 0.32;
-        pyramid.position.y = 0.25 + Math.sin(t * 1.1) * 0.08;
-        shuttlePivot.rotation.z = t * (pulseBoost ? 1.5 : 0.65);
+        const pulseScale = 1.0 + beat * (pulseBoost ? 0.14 : 0.065);
+        retOuter.scale.setScalar(pulseScale);
+        retOuter.rotation.z = t * 0.22;
+        retInner.rotation.z = -t * 0.34;
+        retDash.rotation.z = t * 0.48;
+        retDash2.rotation.z = t * 0.48;
+        heartPulseHalo.scale.setScalar(2.1 + beat * (pulseBoost ? 1.05 : 0.55));
+        heartPulseHalo.material.opacity = (pulseBoost ? 0.56 : 0.36) + beat * 0.22;
+
+        const orbAng = t * (pulseBoost ? 1.45 : 0.68);
+        sparkNode.position.set(Math.cos(orbAng) * 2.48, Math.sin(orbAng) * 2.48, 0);
+        sparkCore.rotation.y = t * 2.0;
+
+        labMotesTeal.update(t);
+        labMotesGold.update(t);
       };
     }
 
@@ -1344,6 +1421,7 @@
     let flightT = 0.0;
     let targetFlightT = 0.0;
     let warpBoost = 0.0;
+    let portalWarp = 0.0;
     let arrivalPulse = 0.0;
     let wasFlying = false;
     let prevCamX = camWaypoints[0].x;
@@ -1399,8 +1477,9 @@
       flightT += deltaT * 0.085;
       const clampedT = Math.max(0, Math.min(1, flightT));
 
-      // Dynamic camera FOV warp + arrival bloom + starfield streak!
+      // Dynamic camera FOV warp + portal tunnel + arrival bloom + starfield streak!
       warpBoost *= 0.93;
+      portalWarp *= 0.955;
       arrivalPulse *= 0.91;
       if (Math.abs(deltaT) > 0.012) {
         wasFlying = true;
@@ -1408,13 +1487,28 @@
         wasFlying = false;
         arrivalPulse = 1.0;
       }
-      const desiredFov = Math.max(46, Math.min(52.5, 46 + Math.abs(deltaT) * 28 + warpBoost * 2.2));
+      const desiredFov = Math.max(46, Math.min(54.5, 46 + Math.abs(deltaT) * 28 + warpBoost * 2.2 + portalWarp * 6.5));
       if (Math.abs(camera.fov - desiredFov) > 0.02) {
         camera.fov = desiredFov;
         camera.updateProjectionMatrix();
       } else if (camera.fov !== 46 && desiredFov <= 46.02) {
         camera.fov = 46;
         camera.updateProjectionMatrix();
+      }
+
+      if (portalWarp > 0.01) {
+        portalTunnel.visible = true;
+        portalRings.forEach((r, i) => {
+          const cycle = ((t * 2.6 + i / PORTAL_RING_COUNT) % 1 + 1) % 1;
+          r.position.z = -17.5 + cycle * 18.2;
+          r.rotation.z = t * (i % 2 === 0 ? 0.55 : -0.45) + i * 0.4;
+          const fadeIn = Math.min(1, cycle * 3.0);
+          const fadeOut = Math.max(0, 1 - Math.max(0, cycle - 0.72) / 0.28);
+          r.material.opacity = portalWarp * 0.62 * fadeIn * fadeOut;
+          r.scale.setScalar(0.48 + cycle * 1.18);
+        });
+      } else {
+        portalTunnel.visible = false;
       }
 
       starFieldMat.size = 0.24 + warpBoost * 0.14 + Math.min(0.18, Math.abs(deltaT) * 1.4);
@@ -1497,6 +1591,10 @@
     animate();
 
     return {
+      triggerPortalEntry() {
+        portalWarp = 1.0;
+        warpBoost = 1.25;
+      },
       flyTo(stationIdx, starColorHex) {
         const nextIdx = Math.max(0, Math.min(NUM_STATIONS - 1, stationIdx));
         if (nextIdx !== currentStation) {

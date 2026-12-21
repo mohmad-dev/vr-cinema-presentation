@@ -60,7 +60,7 @@
             animation: slowBreath 24s ease-in-out infinite alternate;
         }
         #bgCover img { object-position: 62% center; filter: contrast(1.06) saturate(1.08); }
-        #bgPortal img, #bgMastery img, #bgBalance img { object-position: center center; }
+        #bgPortal img, #bgBalance img { object-position: center center; }
         @keyframes slowBreath {
             0% { transform: scale(1.0) translate3d(0, 0, 0); }
             100% { transform: scale(1.055) translate3d(-0.8%, -0.4%, 0); }
@@ -434,7 +434,6 @@
 
         @media (max-width: 900px) {
             #bgCover img, #bgPortal img { object-position: 68% center; }
-            #bgMastery img { object-position: 75% center; }
             .cinema-scrim { background: linear-gradient(to top, rgba(3, 5, 11, 0.94) 46%, rgba(3, 5, 11, 0.45) 70%, rgba(3, 5, 11, 0.1) 100%); }
             .pure-cover-title { justify-content: flex-end; align-items: center; text-align: center; padding-bottom: 4.5rem; }
             body.cover-pure-mode .station-panel { overflow-y: hidden; }
@@ -462,9 +461,6 @@
         </div>
         <div class="cinema-backdrop" id="bgPortal">
             <img src="./assets/world-01.png" alt="">
-        </div>
-        <div class="cinema-backdrop" id="bgMastery">
-            <img src="./assets/world-05.png" alt="">
         </div>
         <div class="cinema-backdrop" id="bgBalance">
             <img src="./assets/world-08.png" alt="">
@@ -906,7 +902,6 @@
 
         const bgCover = document.getElementById('bgCover');
         const bgPortal = document.getElementById('bgPortal');
-        const bgMastery = document.getElementById('bgMastery');
         const bgBalance = document.getElementById('bgBalance');
         const portalFlash = document.getElementById('portalFlash');
 
@@ -915,7 +910,6 @@
             [
                 { el: bgCover, idx: 0 },
                 { el: bgPortal, idx: 1 },
-                { el: bgMastery, idx: 5 },
                 { el: bgBalance, idx: 8 }
             ].forEach(({ el, idx }) => {
                 if (!el) return;
@@ -946,7 +940,6 @@
             const tf = `perspective(1400px) rotateX(${(-bgMouse.sy * 2.4).toFixed(3)}deg) rotateY(${(bgMouse.sx * 3.0).toFixed(3)}deg) translate3d(${(-bgMouse.sx * 22).toFixed(2)}px, ${(-bgMouse.sy * 14).toFixed(2)}px, 0) scale(1.06)`;
             if (current === 0 && bgCover) bgCover.style.transform = tf;
             else if (current === 1 && bgPortal) bgPortal.style.transform = tf;
-            else if (current === 5 && bgMastery) bgMastery.style.transform = tf;
             else if (current === 8 && bgBalance) bgBalance.style.transform = tf;
         })();
 

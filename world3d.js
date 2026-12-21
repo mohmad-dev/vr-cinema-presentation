@@ -392,7 +392,7 @@
     renderer.toneMappingExposure = 1.18;
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.FogExp2('#03050b', 0.0225);
+    scene.fog = new THREE.FogExp2('#03050b', 0.0175);
 
     const envTex = buildStudioEnvMap(renderer);
     if (envTex) scene.environment = envTex;
@@ -441,7 +441,7 @@
     // 1. CONTINUOUS 11-STATION FLIGHT CORRIDOR & STAR RAIL
     // =========================================================
     const NUM_STATIONS = stations.length;
-    const STEP_Z = 38;
+    const STEP_Z = 34;
     const stationCenters = [];
     const camWaypoints = [];
     const lookWaypoints = [];
@@ -1047,73 +1047,303 @@
       };
     }
 
-    // --- STATION 06: 3D HOLOGRAPHIC SURGICAL TELEMETRY & MOTES OVER FULL-BLEED #bgMastery ---
+    // --- STATION 06: MUSEUM-GRADE 3D ANATOMICAL HEART + MAYAN PYRAMID + DELTA SPACEPLANE ---
     {
-      const anchor = new THREE.Group();
-      anchor.position.copy(stationCenters[5]);
-      scene.add(anchor);
-      stationRoots[5] = anchor;
+      const g = makeStationRoot(5);
 
-      // Aligned over the glowing surgical heart in ./assets/world-05.png
-      const reticleGroup = new THREE.Group();
-      reticleGroup.position.set(4.58, -0.18, 0.45);
+      // A. SCULPTED HOLOGRAPHIC ANATOMICAL HEART
+      const heartGroup = new THREE.Group();
+      heartGroup.position.set(0.58, -0.04, 0.25);
 
-      const retCyanMat = new THREE.MeshBasicMaterial({
-        color: '#2dd4bf', transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+      const heartGeo = new THREE.SphereGeometry(0.74, 48, 48);
+      const hPos = heartGeo.attributes.position;
+      for (let i = 0; i < hPos.count; i++) {
+        let x = hPos.getX(i);
+        let y = hPos.getY(i);
+        let z = hPos.getZ(i);
+        const ny = y / 0.74;
+        const taper = ny < 0 ? Math.max(0.28, 1.0 - Math.pow(-ny, 1.32) * 0.62) : 1.0 + Math.sin(ny * Math.PI) * 0.14;
+        const cleft = ny > 0.28 ? Math.exp(-Math.pow(x * 4.5, 2)) * (ny - 0.28) * 0.16 : 0;
+        const sulcus = Math.exp(-Math.pow((x - 0.06) * 5.0, 2)) * (1 - Math.abs(ny) * 0.45) * 0.085;
+        x = x * taper * (x < 0 ? 0.96 : 0.88) - (ny < 0 ? Math.pow(-ny, 1.45) * 0.18 : 0);
+        y = y * 1.16 - cleft;
+        z = z * taper * 0.74 * (1 - sulcus);
+        hPos.setXYZ(i, x, y, z);
+      }
+      hPos.needsUpdate = true;
+      heartGeo.computeVertexNormals();
+
+      const heartGlassMat = new THREE.MeshPhysicalMaterial({
+        color: '#38bdf8', emissive: '#0369a1', emissiveIntensity: 0.68,
+        metalness: 0.12, roughness: 0.12, clearcoat: 1.0, transparent: true, opacity: 0.66
       });
-      const retGoldMat = new THREE.MeshBasicMaterial({
-        color: '#f5d08a', transparent: true, opacity: 0.64, blending: THREE.AdditiveBlending, depthWrite: false
-      });
-      const retOuter = new THREE.Mesh(new THREE.TorusGeometry(1.55, 0.015, 12, 96), retCyanMat);
-      const retInner = new THREE.Mesh(new THREE.TorusGeometry(1.24, 0.011, 12, 84), retGoldMat);
-      retInner.rotation.y = 0.28;
-      const retDash = new THREE.Mesh(new THREE.RingGeometry(1.68, 1.71, 64, 1, 0, Math.PI * 0.35), retCyanMat);
-      const retDash2 = new THREE.Mesh(new THREE.RingGeometry(1.68, 1.71, 64, 1, Math.PI, Math.PI * 0.35), retCyanMat);
-
-      const heartPulseHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: bokehTex, color: '#38bdf8', transparent: true, opacity: 0.38, blending: THREE.AdditiveBlending, depthWrite: false
+      const myocardium = new THREE.Mesh(heartGeo, heartGlassMat);
+      const heartWire = new THREE.Mesh(heartGeo, new THREE.MeshBasicMaterial({
+        color: '#7dd3fc', wireframe: true, transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false
       }));
-      heartPulseHalo.scale.set(2.3, 2.3, 1);
+      heartWire.scale.setScalar(1.035);
+
+      // Left & Right Atria + Vena Cava
+      const atriumL = new THREE.Mesh(new THREE.SphereGeometry(0.32, 24, 24), heartGlassMat);
+      atriumL.scale.set(1.05, 0.92, 0.88); atriumL.position.set(-0.34, 0.54, -0.05);
+      const atriumR = new THREE.Mesh(new THREE.SphereGeometry(0.30, 24, 24), heartGlassMat);
+      atriumR.scale.set(1.0, 0.92, 0.88); atriumR.position.set(0.34, 0.56, 0.02);
+      const svc = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.115, 0.66, 18), heartGlassMat);
+      svc.position.set(-0.44, 0.92, -0.10); svc.rotation.z = 0.14;
+      const ivc = new THREE.Mesh(new THREE.CylinderGeometry(0.10, 0.11, 0.42, 16), heartGlassMat);
+      ivc.position.set(-0.36, -0.52, -0.18); ivc.rotation.z = -0.08;
+
+      // Sculpted Aortic Arch + 3 Superior Arterial Trunks
+      const aorta = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.02, 0.42, 0.04),
+        new THREE.Vector3(-0.06, 0.98, 0.06),
+        new THREE.Vector3(0.24, 1.18, -0.06),
+        new THREE.Vector3(0.42, 0.82, -0.18),
+        new THREE.Vector3(0.34, -0.18, -0.26)
+      ]), 36, 0.125, 16, false), heartGlassMat);
+      const branchA = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.052, 0.34, 12), heartGlassMat);
+      branchA.position.set(-0.02, 1.24, 0.02); branchA.rotation.z = 0.18;
+      const branchB = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.045, 0.32, 12), heartGlassMat);
+      branchB.position.set(0.14, 1.29, -0.04); branchB.rotation.z = 0.02;
+      const branchC = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.042, 0.30, 12), heartGlassMat);
+      branchC.position.set(0.29, 1.23, -0.10); branchC.rotation.z = -0.18;
+
+      // Pulmonary Trunk Bifurcation
+      const pulmLeft = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.08, 0.36, 0.18),
+        new THREE.Vector3(0.14, 0.72, 0.16),
+        new THREE.Vector3(0.56, 0.76, 0.04)
+      ]), 22, 0.088, 12, false), heartGlassMat);
+      const pulmRight = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0.12, 0.68, 0.14),
+        new THREE.Vector3(-0.36, 0.70, 0.02)
+      ]), 16, 0.075, 12, false), heartGlassMat);
+
+      // Glowing Coronary Vascular Branches hugging anterior myocardium
+      const coronaryMat = new THREE.MeshPhysicalMaterial({
+        color: '#fde68a', emissive: '#38bdf8', emissiveIntensity: 1.35, metalness: 0.15, roughness: 0.2
+      });
+      const coronaryCurves = [
+        [new THREE.Vector3(0.04, 0.42, 0.51), new THREE.Vector3(0.08, 0.06, 0.54), new THREE.Vector3(-0.04, -0.38, 0.42), new THREE.Vector3(-0.18, -0.74, 0.16)],
+        [new THREE.Vector3(0.07, 0.14, 0.53), new THREE.Vector3(0.32, -0.08, 0.46), new THREE.Vector3(0.42, -0.38, 0.28)],
+        [new THREE.Vector3(-0.02, -0.18, 0.49), new THREE.Vector3(0.20, -0.44, 0.36), new THREE.Vector3(0.24, -0.66, 0.16)],
+        [new THREE.Vector3(-0.04, 0.34, 0.48), new THREE.Vector3(-0.28, 0.08, 0.46), new THREE.Vector3(-0.38, -0.26, 0.32)],
+        [new THREE.Vector3(-0.22, 0.14, 0.48), new THREE.Vector3(-0.16, -0.22, 0.44), new THREE.Vector3(-0.28, -0.52, 0.26)],
+        [new THREE.Vector3(0.06, 0.36, -0.46), new THREE.Vector3(0.18, -0.04, -0.48), new THREE.Vector3(0.02, -0.48, -0.34)]
+      ];
+      coronaryCurves.forEach((pts, idx) => {
+        const vein = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, idx === 0 ? 0.022 : 0.014, 8, false),
+          coronaryMat
+        );
+        heartGroup.add(vein);
+      });
+
+      const pulseCore = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: bokehTex, color: '#fde68a', transparent: true, opacity: 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+      }));
+      pulseCore.scale.set(1.55, 1.55, 1);
+      pulseCore.position.set(0, 0.04, 0.22);
+
+      heartGroup.add(myocardium, heartWire, atriumL, atriumR, svc, ivc, aorta, branchA, branchB, branchC, pulmLeft, pulmRight, pulseCore);
+
+      // Surgical HUD Reticle + 12 Ticks + Arcs + Label + Live 3D ECG Wave
+      const reticleRig = new THREE.Group();
+      reticleRig.position.copy(heartGroup.position);
+      const retCyanMat = new THREE.MeshBasicMaterial({ color: '#2dd4bf', transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending, depthWrite: false });
+      const retGoldMat = new THREE.MeshBasicMaterial({ color: '#f5d08a', transparent: true, opacity: 0.70, blending: THREE.AdditiveBlending, depthWrite: false });
+      const retOuter = new THREE.Mesh(new THREE.TorusGeometry(1.48, 0.016, 12, 96), retCyanMat);
+      const retInner = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.012, 12, 84), retGoldMat);
+      retInner.rotation.y = 0.28;
+      const retArcA = new THREE.Mesh(new THREE.RingGeometry(1.58, 1.62, 64, 1, 0.15, Math.PI * 0.34), retCyanMat);
+      const retArcB = new THREE.Mesh(new THREE.RingGeometry(1.58, 1.62, 64, 1, Math.PI + 0.15, Math.PI * 0.34), retCyanMat);
+      const tickGeo = new THREE.BoxGeometry(0.018, 0.075, 0.012);
+      for (let tk = 0; tk < 12; tk++) {
+        const ang = (tk / 12) * Math.PI * 2;
+        const tick = new THREE.Mesh(tickGeo, tk % 3 === 0 ? retGoldMat : retCyanMat);
+        tick.position.set(Math.cos(ang) * 1.36, Math.sin(ang) * 1.36, 0.02);
+        tick.rotation.z = ang + Math.PI / 2;
+        retOuter.add(tick);
+      }
+      reticleRig.add(retOuter, retInner, retArcA, retArcB);
+
+      const ECG_SAMPLES = 48;
+      const ecgPos = new Float32Array(ECG_SAMPLES * 3);
+      const ecgGeo = new THREE.BufferGeometry();
+      ecgGeo.setAttribute('position', new THREE.BufferAttribute(ecgPos, 3));
+      const ecgLine = new THREE.Line(ecgGeo, new THREE.LineBasicMaterial({
+        color: '#2dd4bf', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending
+      }));
+      ecgLine.position.set(heartGroup.position.x, -1.28, 0.45);
 
       const vitalLabel = createLabelSprite('72 BPM · LIVE', '#2dd4bf');
-      vitalLabel.position.set(0, -1.92, 0.15);
+      vitalLabel.position.set(heartGroup.position.x, -1.66, 0.42);
       vitalLabel.scale.set(1.06, 0.36, 1);
 
-      reticleGroup.add(retOuter, retInner, retDash, retDash2, heartPulseHalo, vitalLabel);
+      // B. HOLOGRAPHIC 7-TIER MAYAN STEP-PYRAMID (EL CASTILLO)
+      const pyramidGroup = new THREE.Group();
+      pyramidGroup.position.set(-2.05, -0.16, -0.68);
 
-      // Orbiting golden shuttle spark aligned along aerospace flight ring in world-05.png
-      const shuttleRig = new THREE.Group();
-      shuttleRig.position.set(4.32, -0.58, -0.15);
-      shuttleRig.rotation.set(0.76, -0.22, -0.22);
-      const flightGuide = new THREE.Mesh(
-        new THREE.TorusGeometry(2.48, 0.009, 10, 96),
-        new THREE.MeshBasicMaterial({ color: '#fde68a', transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false })
+      const pyrPad = new THREE.Mesh(new THREE.CylinderGeometry(1.06, 1.14, 0.10, 48), obsidianMat);
+      pyrPad.position.y = -0.06;
+      const pyrRing = new THREE.Mesh(new THREE.TorusGeometry(1.09, 0.016, 10, 72), tealGlowMat);
+      pyrRing.rotation.x = Math.PI / 2; pyrRing.position.y = 0.0;
+      const pyrBeam = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.18, 0.96, 1.65, 36, 1, true),
+        new THREE.MeshBasicMaterial({ map: beamTex, color: '#2dd4bf', transparent: true, opacity: 0.14, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide })
       );
-      const sparkNode = new THREE.Group();
-      const sparkCore = new THREE.Mesh(new THREE.OctahedronGeometry(0.085, 0), amberGlowMat);
-      const sparkHalo = new THREE.Sprite(new THREE.SpriteMaterial({
-        map: starFlareTex, color: '#fde68a', transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false
-      }));
-      sparkHalo.scale.set(0.88, 0.88, 1);
-      sparkNode.add(sparkCore, sparkHalo);
-      shuttleRig.add(flightGuide, sparkNode);
+      pyrBeam.position.y = 0.82;
+      pyramidGroup.add(pyrPad, pyrRing, pyrBeam);
 
-      // 85 bioluminescent teal & gold lab motes drifting across the holographic lab field
-      const labMotesTeal = createCurveStream([
-        new THREE.Vector3(0.4, -1.9, 0.6),
-        new THREE.Vector3(2.8, 0.8, 0.9),
-        new THREE.Vector3(5.6, -0.6, 0.5),
-        new THREE.Vector3(3.4, -2.1, 0.7)
-      ], 52, '#2dd4bf', bokehTex, 0.12, 0.64, 1.3, 0.042);
+      const pyrMesh = new THREE.Group();
+      const pyrEdgeMat = new THREE.LineBasicMaterial({ color: '#38bdf8', transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending });
+      for (let tier = 0; tier < 7; tier++) {
+        const w = 1.54 - tier * 0.165;
+        const tGeo = new THREE.BoxGeometry(w, 0.132, w);
+        const stone = new THREE.Mesh(tGeo, obsidianMat);
+        stone.position.y = 0.07 + tier * 0.15;
+        const cornice = new THREE.Mesh(new THREE.BoxGeometry(w + 0.036, 0.024, w + 0.036), goldMat);
+        cornice.position.y = 0.07 + tier * 0.15 + 0.066;
+        const wire = new THREE.LineSegments(new THREE.EdgesGeometry(tGeo), pyrEdgeMat);
+        wire.position.copy(stone.position);
+        pyrMesh.add(stone, cornice, wire);
+      }
 
-      const labMotesGold = createCurveStream([
-        new THREE.Vector3(-1.8, -1.2, 0.8),
-        new THREE.Vector3(1.6, 1.3, 1.1),
-        new THREE.Vector3(4.9, 1.1, 0.6),
-        new THREE.Vector3(2.2, -1.8, 0.9)
-      ], 33, '#fde68a', bokehTex, 0.13, 0.58, 1.2, -0.036);
+      // 4 Central Sloped Grand Staircases + Gold Balustrades
+      for (let side = 0; side < 4; side++) {
+        const stairHolder = new THREE.Group();
+        stairHolder.rotation.y = side * (Math.PI / 2);
+        const ramp = new THREE.Mesh(new THREE.BoxGeometry(0.24, 1.18, 0.065), titaniumMat);
+        ramp.position.set(0, 0.56, 0.58);
+        ramp.rotation.x = -0.46;
+        const railL = new THREE.Mesh(new THREE.BoxGeometry(0.026, 1.22, 0.095), goldMat);
+        railL.position.set(-0.13, 0.57, 0.58);
+        railL.rotation.x = -0.46;
+        const railR = railL.clone();
+        railR.position.x = 0.13;
+        stairHolder.add(ramp, railL, railR);
+        pyrMesh.add(stairHolder);
+      }
 
-      anchor.add(reticleGroup, shuttleRig, labMotesTeal.pts, labMotesGold.pts);
+      // Upper Temple Sanctuary with 4 Columns & Warm Glowing Core
+      const templeBase = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.04, 0.42), goldMat);
+      templeBase.position.y = 1.13;
+      const sanctuaryGlow = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.22), amberGlowMat);
+      sanctuaryGlow.position.y = 1.23;
+      const templeRoof = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.05, 0.46), obsidianMat);
+      templeRoof.position.y = 1.33;
+      const templeRoofCap = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.035, 0.32), goldMat);
+      templeRoofCap.position.y = 1.37;
+      [[0.16, 0.16], [-0.16, 0.16], [0.16, -0.16], [-0.16, -0.16]].forEach(([px, pz]) => {
+        const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.042, 0.18, 0.042), titaniumMat);
+        pillar.position.set(px, 1.23, pz);
+        pyrMesh.add(pillar);
+      });
+      pyrMesh.add(templeBase, sanctuaryGlow, templeRoof, templeRoofCap);
+      pyramidGroup.add(pyrMesh);
+
+      // C. DUAL-RAIL AEROSPACE GIMBAL RING & SCULPTED DELTA-WING SPACEPLANE
+      const R_ORBIT = 2.83;
+      const orbitRig = new THREE.Group();
+      orbitRig.rotation.set(0.76, -0.24, -0.22);
+
+      const trackOuter = new THREE.Mesh(new THREE.TorusGeometry(2.92, 0.052, 16, 112), obsidianMat);
+      const trackInner = new THREE.Mesh(new THREE.TorusGeometry(2.74, 0.028, 12, 112), titaniumMat);
+      const trackGold = new THREE.Mesh(new THREE.TorusGeometry(2.96, 0.016, 12, 112), goldMat);
+      orbitRig.add(trackOuter, trackInner, trackGold);
+
+      const strutGeo = new THREE.BoxGeometry(0.18, 0.022, 0.026);
+      for (let st = 0; st < 32; st++) {
+        const sa = (st / 32) * Math.PI * 2;
+        const strut = new THREE.Mesh(strutGeo, st % 4 === 0 ? goldMat : titaniumMat);
+        strut.position.set(Math.cos(sa) * R_ORBIT, Math.sin(sa) * R_ORBIT, 0);
+        strut.rotation.z = sa;
+        orbitRig.add(strut);
+      }
+
+      // Sculpted Delta-Wing Spaceplane: Forward = +Y tangent, Dorsal = +Z, Span = +-X
+      const shuttle = new THREE.Group();
+      const fuselage = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.088, 0.44, 18), titaniumMat);
+      const noseCone = new THREE.Mesh(new THREE.ConeGeometry(0.068, 0.19, 18), obsidianMat);
+      noseCone.position.set(0, 0.315, 0);
+      const bellyShield = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.38, 0.036), obsidianMat);
+      bellyShield.position.set(0, -0.02, -0.05);
+      const canopy = new THREE.Mesh(new THREE.SphereGeometry(0.054, 16, 12), sapphireGlassMat);
+      canopy.scale.set(0.86, 1.85, 0.65);
+      canopy.position.set(0, 0.16, 0.052);
+
+      const wingShape = new THREE.Shape();
+      wingShape.moveTo(0, 0.17);
+      wingShape.lineTo(0.28, -0.17);
+      wingShape.lineTo(0.26, -0.22);
+      wingShape.lineTo(0.05, -0.20);
+      wingShape.lineTo(-0.05, -0.20);
+      wingShape.lineTo(-0.26, -0.22);
+      wingShape.lineTo(-0.28, -0.17);
+      wingShape.closePath();
+      const wings = new THREE.Mesh(new THREE.ExtrudeGeometry(wingShape, {
+        depth: 0.016, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.006, bevelSegments: 2
+      }), titaniumMat);
+      wings.position.set(0, 0, -0.012);
+
+      const finShape = new THREE.Shape();
+      finShape.moveTo(-0.02, -0.05);
+      finShape.lineTo(0.13, -0.19);
+      finShape.lineTo(0.13, -0.23);
+      finShape.lineTo(0, -0.21);
+      finShape.closePath();
+      const tailFin = new THREE.Mesh(new THREE.ExtrudeGeometry(finShape, {
+        depth: 0.012, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.003, bevelSegments: 1
+      }), obsidianMat);
+      tailFin.rotation.y = -Math.PI / 2;
+      tailFin.position.set(0.006, 0.0, 0.05);
+
+      const tipNavL = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), crimsonGlowMat);
+      tipNavL.position.set(-0.27, -0.19, 0.0);
+      const tipNavR = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), cyanGlowMat);
+      tipNavR.position.set(0.27, -0.19, 0.0);
+
+      const thrusterGlows = [];
+      [-0.036, 0.036].forEach((tx) => {
+        const noz = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.032, 0.06, 12), goldMat);
+        noz.position.set(tx, -0.23, 0);
+        const flame = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: starFlareTex, color: '#fde68a', transparent: true, opacity: 0.94, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        flame.scale.set(0.32, 0.32, 1);
+        flame.position.set(tx, -0.28, 0);
+        shuttle.add(noz, flame);
+        thrusterGlows.push(flame);
+      });
+
+      shuttle.add(fuselage, noseCone, bellyShield, canopy, wings, tailFin, tipNavL, tipNavR);
+      shuttle.scale.setScalar(1.22);
+      orbitRig.add(shuttle);
+
+      // 20 Curved Ionized Exhaust Trail Sparks along the Orbital Path
+      const ION_COUNT = 20;
+      const ionSparks = [];
+      for (let k = 0; k < ION_COUNT; k++) {
+        const p = 1 - k / ION_COUNT;
+        const sp = new THREE.Sprite(new THREE.SpriteMaterial({
+          map: bokehTex, color: k < 7 ? '#fde68a' : '#38bdf8',
+          transparent: true, opacity: p * 0.72, blending: THREE.AdditiveBlending, depthWrite: false
+        }));
+        const sz = 0.28 * p + 0.06;
+        sp.scale.set(sz, sz, 1);
+        orbitRig.add(sp);
+        ionSparks.push(sp);
+      }
+
+      // D. UNIFIED LAB DUST MOTES
+      const labMotes = createCurveStream([
+        new THREE.Vector3(-2.6, -1.5, 0.7),
+        new THREE.Vector3(-0.2, 1.4, 1.0),
+        new THREE.Vector3(2.4, -0.5, 0.6),
+        new THREE.Vector3(0.4, -1.8, 0.8)
+      ], 55, '#5eead4', bokehTex, 0.11, 0.56, 1.1, 0.038);
+
+      g.add(heartGroup, reticleRig, ecgLine, vitalLabel, pyramidGroup, orbitRig, labMotes.pts);
 
       let pulseBoost = false;
       demoTriggers[5] = () => {
@@ -1126,28 +1356,52 @@
       };
 
       stationUpdaters[5] = (t) => {
-        const mobile = window.innerWidth <= 900;
-        reticleGroup.position.set(mobile ? 0.38 : 4.58, mobile ? 0.88 : -0.18, 0.45);
-        reticleGroup.scale.setScalar(mobile ? 0.70 : 1.0);
-        shuttleRig.position.set(mobile ? 0.25 : 4.32, mobile ? 0.60 : -0.58, -0.15);
-        shuttleRig.scale.setScalar(mobile ? 0.68 : 1.0);
+        const beatFreq = pulseBoost ? 4.4 : 2.6;
+        const beat = Math.pow(Math.max(0, Math.sin(t * beatFreq)), 6);
+        heartGroup.scale.setScalar(1.0 + beat * (pulseBoost ? 0.14 : 0.065));
+        coronaryMat.emissiveIntensity = (pulseBoost ? 2.15 : 1.35) + beat * 1.15;
+        pulseCore.scale.setScalar(1.45 + beat * (pulseBoost ? 1.05 : 0.65));
 
-        const beat = Math.pow(Math.max(0, Math.sin(t * (pulseBoost ? 4.2 : 2.6))), 6);
-        const pulseScale = 1.0 + beat * (pulseBoost ? 0.14 : 0.065);
-        retOuter.scale.setScalar(pulseScale);
         retOuter.rotation.z = t * 0.22;
         retInner.rotation.z = -t * 0.34;
-        retDash.rotation.z = t * 0.48;
-        retDash2.rotation.z = t * 0.48;
-        heartPulseHalo.scale.setScalar(2.1 + beat * (pulseBoost ? 1.05 : 0.55));
-        heartPulseHalo.material.opacity = (pulseBoost ? 0.56 : 0.36) + beat * 0.22;
+        retArcA.rotation.z = t * 0.45;
+        retArcB.rotation.z = t * 0.45;
 
-        const orbAng = t * (pulseBoost ? 1.45 : 0.68);
-        sparkNode.position.set(Math.cos(orbAng) * 2.48, Math.sin(orbAng) * 2.48, 0);
-        sparkCore.rotation.y = t * 2.0;
+        // Live P-QRS-T 3D ECG Waveform Scroll
+        const ecgArr = ecgGeo.attributes.position.array;
+        const ecgSpeed = pulseBoost ? 0.85 : 0.48;
+        const ampScale = pulseBoost ? 1.28 : 1.0;
+        for (let k = 0; k < ECG_SAMPLES; k++) {
+          const u = k / (ECG_SAMPLES - 1);
+          const ph = (((u - t * ecgSpeed) % 1) + 1) % 1;
+          let wave = 0;
+          if (ph > 0.12 && ph < 0.22) wave = Math.sin(((ph - 0.12) / 0.10) * Math.PI) * 0.055;
+          else if (ph >= 0.27 && ph < 0.30) wave = -((ph - 0.27) / 0.03) * 0.065;
+          else if (ph >= 0.30 && ph < 0.33) wave = -0.065 + ((ph - 0.30) / 0.03) * 0.34;
+          else if (ph >= 0.33 && ph < 0.36) wave = 0.275 - ((ph - 0.33) / 0.03) * 0.36;
+          else if (ph >= 0.36 && ph < 0.39) wave = -0.085 + ((ph - 0.36) / 0.03) * 0.085;
+          else if (ph > 0.48 && ph < 0.62) wave = Math.sin(((ph - 0.48) / 0.14) * Math.PI) * 0.085;
+          ecgArr[k * 3] = (u - 0.5) * 2.35;
+          ecgArr[k * 3 + 1] = wave * ampScale;
+          ecgArr[k * 3 + 2] = 0;
+        }
+        ecgGeo.attributes.position.needsUpdate = true;
 
-        labMotesTeal.update(t);
-        labMotesGold.update(t);
+        pyrMesh.rotation.y = t * 0.32;
+        pyrMesh.position.y = Math.sin(t * 1.15) * 0.06;
+
+        const orbAng = t * (pulseBoost ? 1.48 : 0.62);
+        shuttle.position.set(Math.cos(orbAng) * R_ORBIT, Math.sin(orbAng) * R_ORBIT, 0);
+        shuttle.rotation.set(0, -0.16, orbAng, 'ZXY');
+        const flScale = (pulseBoost ? 0.52 : 0.32) + Math.sin(t * 14) * 0.04;
+        thrusterGlows.forEach((fg) => fg.scale.set(flScale, flScale, 1));
+
+        for (let k = 0; k < ION_COUNT; k++) {
+          const ka = orbAng - 0.085 - k * (pulseBoost ? 0.048 : 0.036);
+          ionSparks[k].position.set(Math.cos(ka) * R_ORBIT, Math.sin(ka) * R_ORBIT, 0);
+        }
+
+        labMotes.update(t);
       };
     }
 
@@ -1556,11 +1810,18 @@
 
       if (!isDragging) autoSpinY += (currentStation === 2 || currentStation === 3) ? 0.004 : 0.002;
       const activeFloat = clampedT * (NUM_STATIONS - 1);
+      const PHOTO_STATIONS = new Set([0, 1, 8]);
 
       for (let i = 0; i < NUM_STATIONS; i++) {
-        const dist = Math.abs(i - activeFloat);
+        const signedDist = i - activeFloat;
+        const dist = Math.abs(signedDist);
         const anchor = stationRoots[i];
-        anchor.visible = dist < 0.72;
+        if (PHOTO_STATIONS.has(currentStation)) {
+          anchor.visible = dist < 0.72;
+        } else {
+          const isAheadPreview = signedDist > 0.05 && signedDist < 1.38 && !PHOTO_STATIONS.has(i);
+          anchor.visible = (dist < 0.82) || isAheadPreview;
+        }
         if (!anchor.visible) continue;
 
         const spinner = stationSpinners[i];
@@ -1572,7 +1833,9 @@
             stationCenters[i].y + (isMobile ? 1.55 : 0),
             stationCenters[i].z
           );
-          spinner.scale.setScalar(isMobile ? (i === 8 ? 0.55 : 0.6) : 1.0);
+          const baseScale = isMobile ? (i === 8 ? 0.55 : 0.6) : 1.0;
+          const aheadScale = signedDist > 0.15 ? Math.max(0.72, 1.0 - (signedDist - 0.15) * 0.30) : 1.0;
+          spinner.scale.setScalar(baseScale * aheadScale);
 
           if (i === currentStation) {
             if (swayOnly) {
@@ -1581,6 +1844,9 @@
               spinner.rotation.y = dragY + (isCentered ? 0 : autoSpinY * (i === 2 || i === 3 ? 0.85 : 0.35)) + mouse.sx * 0.26;
             }
             spinner.rotation.x = dragX + mouse.sy * 0.14;
+          } else {
+            spinner.rotation.y = t * 0.22 + i * 0.9;
+            spinner.rotation.x = Math.sin(t * 0.3 + i) * 0.06;
           }
         }
         if (stationUpdaters[i]) stationUpdaters[i](t);
